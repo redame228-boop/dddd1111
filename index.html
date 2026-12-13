@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WordMaster UA — Пилипчука Андрія</title>
+  <!-- Підключення Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифт Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,6 +18,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* 3D анімація перевороту картки */
     .perspective-1000 {
       perspective: 1000px;
     }
@@ -31,6 +34,7 @@
       transform: rotateY(180deg);
     }
 
+    /* Плавна анімація появи */
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -39,6 +43,7 @@
       animation: fadeIn 0.3s ease-out forwards;
     }
 
+    /* Анімація струсу при помилці */
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-6px); }
@@ -48,6 +53,7 @@
       animation: shake 0.35s ease-in-out;
     }
 
+    /* Кастомний скролбар */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -66,6 +72,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-emerald-50/30">
 
+  <!-- Повідомлення (Toast notification замість alert) -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     <div id="toast-content" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5">
       <span id="toast-icon">✨</span>
@@ -73,8 +80,10 @@
     </div>
   </div>
 
+  <!-- Верхня панель (Header + Статистика) -->
   <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Логотип -->
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -87,18 +96,22 @@
         </div>
       </div>
 
+      <!-- Швидка статистика в шапці -->
       <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Вивчено -->
         <div class="bg-emerald-50 border border-emerald-200/70 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="Кількість вивчених слів">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span class="text-xs text-emerald-800 font-medium hidden sm:inline">Вивчено:</span>
           <span id="stat-learned" class="text-xs sm:text-sm font-bold text-emerald-700">0 / 0</span>
         </div>
 
+        <!-- Точність за сесію -->
         <div class="bg-indigo-50 border border-indigo-200/70 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="Точність відповідей у поточній сесії">
           <span class="text-xs sm:text-sm">🎯</span>
           <span id="stat-accuracy-mini" class="text-xs sm:text-sm font-bold text-indigo-700">0%</span>
         </div>
 
+        <!-- Серія (Streak) -->
         <div class="bg-amber-50 border border-amber-200/70 px-3 py-1.5 rounded-2xl flex items-center gap-1" title="Серія правильних відповідей поспіль">
           <span class="text-xs sm:text-sm">🔥</span>
           <span id="stat-streak" class="text-xs sm:text-sm font-bold text-amber-700">0</span>
@@ -106,13 +119,15 @@
       </div>
     </div>
 
+    <!-- Прогрес-бар вивчення словника -->
     <div class="w-full bg-slate-100 h-1.5 overflow-hidden">
       <div id="global-progress-bar" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
     </div>
   </header>
 
-  <nav class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-5 pb-2">
-    <div class="grid grid-cols-3 sm:grid-cols-7 gap-2 bg-slate-200/60 p-1.5 rounded-2xl">
+  <!-- Навігація по режимах -->
+  <nav class="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-5 pb-2">
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 bg-slate-200/60 p-1.5 rounded-2xl">
       <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
         <span>🃏</span> Картки
       </button>
@@ -125,9 +140,6 @@
       <button onclick="switchTab('sentences')" id="tab-sentences" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
         <span>🧩</span> Речення
       </button>
-      <button onclick="switchTab('dialogues')" id="tab-dialogues" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
-        <span>💬</span> Діалоги
-      </button>
       <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
         <span>📊</span> Статистика
       </button>
@@ -137,10 +149,12 @@
     </div>
   </nav>
 
-  <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-4 flex flex-col">
+  <!-- Основний контейнер -->
+  <main class="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-4 flex flex-col">
 
-    <!-- 1. КАРТКИ -->
+    <!-- ==================== 1. РЕЖИМ КАРТОК ==================== -->
     <section id="view-flashcards" class="view-section flex-1 flex flex-col items-center justify-center max-w-xl mx-auto w-full animate-fade-in">
+      <!-- Фільтр для карток -->
       <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200/80 shadow-xs text-xs">
           <button onclick="setCardFilter('unlearned')" id="fc-filter-unlearned" class="px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition">На вивченні</button>
@@ -158,8 +172,11 @@
         </div>
       </div>
 
+      <!-- Інтерактивна 3D картка -->
       <div id="flashcard-wrapper" class="w-full h-72 sm:h-80 perspective-1000 cursor-pointer select-none" onclick="flipCard()">
         <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+          
+          <!-- Передня сторона (Англійське слово) -->
           <div class="absolute inset-0 backface-hidden bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8 flex flex-col items-center justify-between">
             <div class="w-full flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -183,6 +200,7 @@
             </div>
           </div>
 
+          <!-- Зворотна сторона (Український переклад) -->
           <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-3xl shadow-xl shadow-indigo-200 p-6 sm:p-8 flex flex-col items-center justify-between">
             <div class="w-full flex items-center justify-between">
               <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/20 text-white">Переклад</span>
@@ -202,9 +220,11 @@
               Якщо натиснеш «Не знаю», слово випадатиме частіше
             </div>
           </div>
+
         </div>
       </div>
 
+      <!-- Повідомлення, якщо у фільтрі пусто -->
       <div id="fc-empty-state" class="hidden w-full bg-white rounded-3xl shadow-md border border-slate-200 p-8 text-center">
         <div class="text-5xl mb-3">🎉</div>
         <h3 id="fc-empty-title" class="text-xl font-bold text-slate-900 mb-2">Чудова робота! Усі слова вивчено!</h3>
@@ -214,6 +234,7 @@
         </button>
       </div>
 
+      <!-- Кнопки дій під карткою -->
       <div id="fc-controls" class="w-full mt-5 flex flex-col gap-3">
         <div class="grid grid-cols-2 gap-3">
           <button onclick="markCard(false)" class="py-3.5 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition active:scale-95">
@@ -224,6 +245,7 @@
           </button>
         </div>
 
+        <!-- Навігація стрілками -->
         <div class="flex items-center justify-between pt-1">
           <button onclick="prevCard()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-white hover:shadow-xs transition flex items-center gap-1.5">
             <span>←</span> Попередня
@@ -236,8 +258,9 @@
       </div>
     </section>
 
-    <!-- 2. ТЕСТ -->
+    <!-- ==================== 2. РЕЖИМ ТЕСТУ ==================== -->
     <section id="view-quiz" class="view-section hidden flex-1 flex flex-col items-center justify-center max-w-xl mx-auto w-full animate-fade-in">
+      <!-- Налаштування напрямку перекладу -->
       <div class="w-full flex items-center justify-between mb-4 bg-white p-2 rounded-2xl border border-slate-200/80 shadow-xs">
         <span class="text-xs font-semibold text-slate-500 pl-2">Напрямок перекладу:</span>
         <div class="flex gap-1 bg-slate-100 p-1 rounded-xl">
@@ -246,6 +269,7 @@
         </div>
       </div>
 
+      <!-- Картка питання -->
       <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8">
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-2">
@@ -261,8 +285,12 @@
 
         <h2 id="quiz-question" class="text-2xl sm:text-4xl font-extrabold text-slate-900 my-5 text-center break-words">Flashlight</h2>
 
-        <div id="quiz-options" class="grid grid-cols-1 gap-3 mt-6"></div>
+        <!-- Варіанти відповідей -->
+        <div id="quiz-options" class="grid grid-cols-1 gap-3 mt-6">
+          <!-- Генеруються через JS -->
+        </div>
 
+        <!-- Кнопка "Далі" -->
         <div id="quiz-next-wrap" class="mt-6 hidden">
           <button onclick="generateQuizQuestion()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
             Наступне питання <span>→</span>
@@ -271,7 +299,7 @@
       </div>
     </section>
 
-    <!-- 3. ПРАВОПИС -->
+    <!-- ==================== 3. РЕЖИМ ПРАВОПИСУ ==================== -->
     <section id="view-spelling" class="view-section hidden flex-1 flex flex-col items-center justify-center max-w-xl mx-auto w-full animate-fade-in">
       <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8">
         <div class="flex items-center justify-between mb-3">
@@ -284,11 +312,13 @@
           </button>
         </div>
 
+        <!-- Український переклад -->
         <div class="text-center my-6">
           <h2 id="spell-ua-word" class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-snug">Армійські черевики (берці)</h2>
           <p id="spell-hint-text" class="text-sm font-mono font-bold text-indigo-600 mt-3 tracking-widest min-h-[20px]"></p>
         </div>
 
+        <!-- Поле введення -->
         <form id="spell-form" onsubmit="event.preventDefault(); checkSpelling();" class="space-y-4">
           <div class="relative">
             <input
@@ -302,6 +332,7 @@
             />
           </div>
 
+          <!-- Блок результату перевірки -->
           <div id="spell-feedback" class="hidden p-4 rounded-2xl text-center">
             <p id="spell-feedback-title" class="font-bold text-base"></p>
             <div class="flex items-center justify-center gap-2 mt-1">
@@ -324,14 +355,11 @@
       </div>
     </section>
 
-    <!-- 4. РЕЧЕННЯ -->
+    <!-- ==================== 4. СКЛАДАННЯ РЕЧЕНЬ ==================== -->
     <section id="view-sentences" class="view-section hidden flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full animate-fade-in">
       <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <span id="sent-counter" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Речення 1 / 60</span>
-            <span id="sent-source-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Базове речення</span>
-          </div>
+          <span id="sent-counter" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Речення 1 / 12</span>
           <div class="flex items-center gap-2">
             <button type="button" onclick="giveSentenceHint()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/70 transition flex items-center gap-1">
               <span>💡</span> Підказка
@@ -342,12 +370,14 @@
           </div>
         </div>
 
+        <!-- Український переклад / ситуація -->
         <div class="text-center my-5">
-          <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1.5">Переклади або склади речення</p>
-          <h2 id="sent-ua-prompt" class="text-xl sm:text-3xl font-extrabold text-slate-900 leading-snug">Як тебе звати?</h2>
+          <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1.5">Переклади або склади фразу</p>
+          <h2 id="sent-ua-prompt" class="text-xl sm:text-3xl font-extrabold text-slate-900 leading-snug">Чи можу я взяти / купити ті ручки?</h2>
           <p id="sent-hint-text" class="text-sm font-medium text-indigo-600 mt-2.5 min-h-[20px]"></p>
         </div>
 
+        <!-- Поле складання / введення речення -->
         <form onsubmit="event.preventDefault(); checkSentenceAnswer();" class="space-y-4">
           <input
             type="text"
@@ -359,6 +389,7 @@
             class="w-full px-5 py-4 text-base sm:text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition"
           />
 
+          <!-- Кнопки-шматочки слів для швидкого складання -->
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-400">Швидкий конструктор (клікай по словах):</span>
@@ -366,9 +397,12 @@
                 Очистити поле
               </button>
             </div>
-            <div id="sent-word-bank" class="flex flex-wrap gap-2 justify-center"></div>
+            <div id="sent-word-bank" class="flex flex-wrap gap-2 justify-center">
+              <!-- Генерується через JS -->
+            </div>
           </div>
 
+          <!-- Результат перевірки -->
           <div id="sent-feedback" class="hidden p-4 rounded-2xl text-center border">
             <p id="sent-feedback-title" class="font-bold text-base"></p>
             <p id="sent-feedback-answer" class="text-base sm:text-lg font-extrabold mt-1"></p>
@@ -386,109 +420,9 @@
       </div>
     </section>
 
-    <!-- 5. ДІАЛОГИ (72 СЦЕНАРІЇ) -->
-    <section id="view-dialogues" class="view-section hidden flex-1 flex flex-col w-full animate-fade-in">
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5 mb-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">💬 Діалоги (<span id="dlg-total-count">72</span>)</h2>
-            <p class="text-xs text-slate-500">Тренування форм <b>ти, ви, ми, вони, цей, це, ці, ті</b> та слів на вивченні</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="toggleDialogueTranslations()" id="dlg-toggle-ua-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-              👁️ Показати/сховати переклад
-            </button>
-            <button onclick="pickRandomDialogue(true)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
-              🎯 Випадковий (пріоритет слів на вивченні)
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-1.5" id="dlg-filter-bar">
-          <button onclick="setDialogueFilter('all')" id="dlg-f-all" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">Усі (72)</button>
-          <button onclick="setDialogueFilter('learning')" id="dlg-f-learning" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Слова на вивченні 🔥</button>
-          <button onclick="setDialogueFilter('ty-vy')" id="dlg-f-ty-vy" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Ти / Ви</button>
-          <button onclick="setDialogueFilter('my-vony')" id="dlg-f-my-vony" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Ми / Вони</button>
-          <button onclick="setDialogueFilter('this-that-these-those')" id="dlg-f-this-that-these-those" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Цей / Це / Ці / Ті</button>
-          <button onclick="setDialogueFilter('everyday')" id="dlg-f-everyday" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Побут / Магазин / Місто</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pb-6">
-        <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 p-3 shadow-xs">
-          <div class="flex items-center justify-between px-2 py-1.5 mb-1">
-            <span id="dlg-list-count" class="text-xs font-bold text-slate-500">Показано: 72</span>
-            <span class="text-[11px] text-slate-400">Обери сценарій</span>
-          </div>
-          <div id="dlg-list" class="space-y-1.5 max-h-[520px] overflow-y-auto pr-1"></div>
-        </div>
-
-        <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
-          <div>
-            <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-slate-100">
-              <div>
-                <div class="flex flex-wrap items-center gap-2 mb-1">
-                  <span id="dlg-badge-num" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">#1</span>
-                  <span id="dlg-badge-focus" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Форма: Ти</span>
-                  <span id="dlg-badge-vocab" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Слова на вивченні</span>
-                </div>
-                <h3 id="dlg-title" class="text-xl font-extrabold text-slate-900">Знайомство та звідки ти</h3>
-                <p id="dlg-context" class="text-xs text-slate-500 mt-0.5">Двоє людей знайомляться на вулиці</p>
-              </div>
-
-              <button onclick="speakFullDialogue()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
-                <span>🔊</span> Озвучити весь діалог
-              </button>
-            </div>
-
-            <div id="dlg-lines" class="space-y-3 my-5"></div>
-
-            <div class="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 mt-4">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">✍️ Міні-перевірка фрази з діалогу</span>
-                <span id="dlg-practice-hint" class="text-xs text-slate-400">Переклади виділену репліку англійською</span>
-              </div>
-              <p id="dlg-practice-ua" class="text-sm sm:text-base font-bold text-slate-900 mb-2.5"></p>
-              <form onsubmit="event.preventDefault(); checkDialoguePractice();" class="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  id="dlg-practice-input"
-                  autocomplete="off"
-                  autocapitalize="off"
-                  spellcheck="false"
-                  placeholder="Введи англійську фразу..."
-                  class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm font-semibold bg-white"
-                />
-                <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-                  Перевірити
-                </button>
-              </form>
-              <p id="dlg-practice-feedback" class="hidden text-xs font-bold mt-2"></p>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between pt-4 mt-5 border-t border-slate-100">
-            <button onclick="stepDialogue(-1)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-              ← Попередній діалог
-            </button>
-            <div class="flex items-center gap-2">
-              <button onclick="markDialogueMastered(false)" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
-                Повторити ще
-              </button>
-              <button onclick="markDialogueMastered(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                ✓ Засвоїв діалог
-              </button>
-            </div>
-            <button onclick="stepDialogue(1)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-              Наступний діалог →
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. СТАТИСТИКА -->
+    <!-- ==================== 5. СТАТИСТИКА ГРИ ==================== -->
     <section id="view-stats" class="view-section hidden flex-1 flex flex-col w-full animate-fade-in">
+      <!-- Заголовок та кнопка скидання сесії -->
       <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">📊 Статистика тренувань</h2>
@@ -499,6 +433,7 @@
         </button>
       </div>
 
+      <!-- Картки показників -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
           <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Зіграно за сесію</p>
@@ -525,7 +460,9 @@
         </div>
       </div>
 
+      <!-- Прогрес по словнику + Найскладніші слова -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pb-6">
+        <!-- Розподіл слів -->
         <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
           <div>
             <h3 class="text-base font-extrabold text-slate-900 mb-1">Рівень засвоєння словника</h3>
@@ -570,6 +507,7 @@
           </div>
         </div>
 
+        <!-- Топ найскладніших слів -->
         <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -578,13 +516,16 @@
             </div>
           </div>
 
-          <div id="st-hardest-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+          <div id="st-hardest-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+            <!-- Генерується через JS -->
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 7. СЛОВНИК -->
+    <!-- ==================== 6. МІЙ СЛОВНИК ==================== -->
     <section id="view-dictionary" class="view-section hidden flex-1 flex flex-col w-full animate-fade-in">
+      <!-- Панель керування словником -->
       <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
@@ -601,6 +542,7 @@
           </div>
         </div>
 
+        <!-- Пошук та фільтри -->
         <div class="flex flex-col sm:flex-row gap-3">
           <div class="relative flex-1">
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -624,8 +566,12 @@
         </div>
       </div>
 
-      <div id="dict-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pb-6"></div>
+      <!-- Список слів -->
+      <div id="dict-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pb-6">
+        <!-- Генерується через JS -->
+      </div>
 
+      <!-- Кнопка скидання прогресу внизу -->
       <div class="mt-auto pt-4 pb-8 flex justify-center">
         <button onclick="openResetModal()" class="text-xs text-slate-400 hover:text-rose-600 underline transition">
           Скинути прогрес або повернути початковий словник
@@ -635,7 +581,7 @@
 
   </main>
 
-  <!-- МОДАЛЬНІ ВІКНА -->
+  <!-- ==================== МОДАЛЬНЕ ВІКНО: ДОДАТИ / РЕДАГУВАТИ СЛОВО ==================== -->
   <div id="word-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
       <div class="flex items-center justify-between mb-4">
@@ -660,6 +606,7 @@
     </div>
   </div>
 
+  <!-- ==================== МОДАЛЬНЕ ВІКНО: МАСОВИЙ ІМПОРТ ==================== -->
   <div id="bulk-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl animate-fade-in">
       <div class="flex items-center justify-between mb-3">
@@ -675,6 +622,7 @@
     </div>
   </div>
 
+  <!-- ==================== МОДАЛЬНЕ ВІКНО: ПІДТВЕРДЖЕННЯ СКИДАННЯ ==================== -->
   <div id="reset-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-fade-in text-center">
       <div class="text-4xl mb-2">⚠️</div>
@@ -695,6 +643,9 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 1. БАЗА СЛІВ КОРИСТУВАЧА
+    // =========================================================================
     const INITIAL_WORDS_RAW = [
       ["His", "Його"],
       ["What", "Що / Який"],
@@ -849,9 +800,11 @@
     const STORAGE_KEY = 'wordmaster_ua_words_v1';
     const STATS_KEY = 'wordmaster_ua_stats_v2';
 
+    // Стан застосунку
     let words = [];
     let currentTab = 'flashcards';
 
+    // Глобальна статистика (зберігається в localStorage)
     let globalStats = {
       streak: 0,
       bestStreak: 0,
@@ -859,27 +812,39 @@
       totalWrong: 0
     };
 
+    // Статистика поточної ігрової сесії (оновлюється в реальному часі)
     let sessionStats = {
       correct: 0,
       wrong: 0,
       startTime: Date.now()
     };
 
-    let fcFilter = 'unlearned';
+    // Стан карток
+    let fcFilter = 'unlearned'; // 'unlearned' | 'hard' | 'all'
     let fcDeck = [];
     let fcIndex = 0;
     let isCardFlipped = false;
 
-    let quizDirection = 'en-ua';
+    // Стан тесту
+    let quizDirection = 'en-ua'; // 'en-ua' | 'ua-en'
     let currentQuizWord = null;
     let quizAnswered = false;
 
+    // Стан правопису
     let currentSpellWord = null;
     let spellHintLevel = 0;
     let spellAnswered = false;
 
-    let dictFilter = 'all';
+    // Стан словника
+    let dictFilter = 'all'; // 'all' | 'hard' | 'learned' | 'unlearned'
 
+    // =========================================================================
+    // 2. АДАПТИВНА ЛОГІКА ПОВТОРЕННЯ (Складні слова випадають частіше)
+    // =========================================================================
+    // Кожне слово має:
+    // - weight (вага випадіння: від 1 до 12; чим вища вага — тим частіше трапляється)
+    // - wrongCount (кількість помилок)
+    // - correctCount (кількість правильних відповідей)
     function normalizeWordRecord(w, idx) {
       return {
         id: w.id || ('w_' + (idx + 1) + '_' + Date.now()),
@@ -892,21 +857,28 @@
       };
     }
 
+    // Вибір слова з урахуванням його ваги (Weighted Random Selection)
     function pickWeightedWord(pool, excludeId = null) {
       if (!pool || pool.length === 0) return null;
       let candidates = excludeId && pool.length > 1 ? pool.filter(w => w.id !== excludeId) : pool;
+
       const totalWeight = candidates.reduce((sum, w) => sum + Math.max(1, w.weight || 1), 0);
       let randomPoint = Math.random() * totalWeight;
+
       for (const word of candidates) {
         randomPoint -= Math.max(1, word.weight || 1);
-        if (randomPoint <= 0) return word;
+        if (randomPoint <= 0) {
+          return word;
+        }
       }
       return candidates[candidates.length - 1];
     }
 
+    // Зважене перемішування колоди карток (складні слова частіше опиняються на початку)
     function weightedShuffle(list) {
       const items = list.map(word => {
         const w = Math.max(1, word.weight || 1);
+        // Ключ Efraimidis–Spirakis: чим більша вага w, тим ближче score до 1
         const score = Math.pow(Math.random(), 1 / w);
         return { word, score };
       });
@@ -914,15 +886,18 @@
       return items.map(item => item.word);
     }
 
+    // Реєстрація результату відповіді по конкретному слову + оновлення статистики
     function recordWordAttempt(wordId, isCorrect) {
       if (wordId) {
         const word = words.find(w => w.id === wordId);
         if (word) {
           if (isCorrect) {
             word.correctCount = (word.correctCount || 0) + 1;
+            // Поступово зменшуємо вагу, якщо слово відповідають правильно
             word.weight = Math.max(1, (word.weight || 2) - 1);
           } else {
             word.wrongCount = (word.wrongCount || 0) + 1;
+            // Якщо помилився — знімаємо позначку "вивчено" і сильно піднімаємо пріоритет
             word.learned = false;
             word.weight = Math.min(12, (word.weight || 2) + 4);
           }
@@ -949,6 +924,9 @@
       updateStatsUI();
     }
 
+    // =========================================================================
+    // 3. ІНІЦІАЛІЗАЦІЯ ТА ЗБЕРЕЖЕННЯ ДАНИХ
+    // =========================================================================
     function initApp() {
       try {
         const savedWords = localStorage.getItem(STORAGE_KEY);
@@ -965,6 +943,7 @@
           globalStats = { ...globalStats, ...JSON.parse(savedStats) };
         }
       } catch (e) {
+        console.error('Помилка читання localStorage:', e);
         words = createDefaultWords();
       }
 
@@ -972,14 +951,14 @@
       rebuildFlashcardDeck();
       generateQuizQuestion();
       generateSpellingQuestion();
-      buildSentencePool();
       generateSentenceQuestion();
-      renderDialogueList();
-      renderCurrentDialogue();
       renderDictionary();
 
+      // Оновлення таймера сесії кожну секунду, коли відкрита вкладка статистики
       setInterval(() => {
-        if (currentTab === 'stats') updateSessionTimerUI();
+        if (currentTab === 'stats') {
+          updateSessionTimerUI();
+        }
       }, 1000);
     }
 
@@ -998,7 +977,9 @@
     function saveWords() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
-      } catch (e) {}
+      } catch (e) {
+        console.error('Не вдалося зберегти слова:', e);
+      }
       updateStatsUI();
     }
 
@@ -1014,6 +995,7 @@
       const sessionTotal = sessionStats.correct + sessionStats.wrong;
       const sessionAcc = sessionTotal > 0 ? Math.round((sessionStats.correct / sessionTotal) * 100) : 0;
 
+      // Шапка
       document.getElementById('stat-learned').textContent = `${learnedCount} / ${total}`;
       document.getElementById('stat-accuracy-mini').textContent = `${sessionAcc}%`;
       document.getElementById('stat-streak').textContent = globalStats.streak;
@@ -1022,6 +1004,7 @@
       const percent = total > 0 ? Math.round((learnedCount / total) * 100) : 0;
       document.getElementById('global-progress-bar').style.width = `${percent}%`;
 
+      // Вкладка "Статистика"
       document.getElementById('st-session-total').textContent = sessionTotal;
       document.getElementById('st-session-acc').textContent = `${sessionAcc}%`;
       document.getElementById('st-session-detail').textContent = `${sessionStats.correct} правильних / ${sessionStats.wrong} помилок`;
@@ -1034,6 +1017,7 @@
       document.getElementById('st-alltime-total').textContent = allTimeTotal;
       document.getElementById('st-alltime-acc').textContent = `Загальна точність: ${allTimeAcc}%`;
 
+      // Розподіл слів у словнику
       const hardWords = words.filter(w => !w.learned && (w.weight >= 4 || w.wrongCount > 0));
       const learningWords = words.filter(w => !w.learned && w.weight < 4 && w.wrongCount === 0);
 
@@ -1085,21 +1069,35 @@
             <p class="text-xs text-slate-500 truncate">${escapeHtml(w.ua)}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs font-bold px-2 py-1 rounded-lg bg-rose-100 text-rose-800">Помилок: ${w.wrongCount}</span>
-            <span class="text-xs font-bold px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800">×${Math.max(1, Math.round(w.weight / 2))} частіше</span>
+            <span class="text-xs font-bold px-2 py-1 rounded-lg bg-rose-100 text-rose-800" title="Кількість помилок">
+              Помилок: ${w.wrongCount}
+            </span>
+            <span class="text-xs font-bold px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800" title="Коефіцієнт частоти появи">
+              ×${Math.max(1, Math.round(w.weight / 2))} частіше
+            </span>
           </div>
         </div>
       `).join('');
     }
 
     function resetSessionStats() {
-      sessionStats = { correct: 0, wrong: 0, startTime: Date.now() };
+      sessionStats = {
+        correct: 0,
+        wrong: 0,
+        startTime: Date.now()
+      };
       updateStatsUI();
       showToast('Статистику поточної сесії обнулено', '📊');
     }
 
+    // =========================================================================
+    // 4. ОЗВУЧУВАННЯ АНГЛІЙСЬКИХ СЛІВ (Web Speech API)
+    // =========================================================================
     function speakText(text) {
-      if (!('speechSynthesis' in window)) return;
+      if (!('speechSynthesis' in window)) {
+        showToast('Озвучування не підтримується вашим браузером', '🔇');
+        return;
+      }
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'en-US';
@@ -1107,8 +1105,12 @@
       window.speechSynthesis.speak(utterance);
     }
 
+    // =========================================================================
+    // 5. ПЕРЕМИКАННЯ ВКЛАДОК
+    // =========================================================================
     function switchTab(tabName) {
       currentTab = tabName;
+
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
         btn.classList.add('text-slate-600');
@@ -1120,29 +1122,35 @@
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
       document.getElementById(`view-${tabName}`).classList.remove('hidden');
 
-      if (tabName === 'flashcards') rebuildFlashcardDeck(true);
-      else if (tabName === 'quiz' && !currentQuizWord) generateQuizQuestion();
-      else if (tabName === 'spelling') {
+      if (tabName === 'flashcards') {
+        rebuildFlashcardDeck(true);
+      } else if (tabName === 'quiz' && !currentQuizWord) {
+        generateQuizQuestion();
+      } else if (tabName === 'spelling') {
         if (!currentSpellWord) generateSpellingQuestion();
         setTimeout(() => document.getElementById('spell-input').focus(), 100);
       } else if (tabName === 'sentences') {
         if (!currentSentence) generateSentenceQuestion();
         setTimeout(() => document.getElementById('sent-input').focus(), 100);
-      } else if (tabName === 'dialogues') {
-        renderDialogueList();
-        renderCurrentDialogue();
-      } else if (tabName === 'stats') updateStatsUI();
-      else if (tabName === 'dictionary') renderDictionary();
+      } else if (tabName === 'stats') {
+        updateStatsUI();
+      } else if (tabName === 'dictionary') {
+        renderDictionary();
+      }
     }
 
-    // КАРТКИ
+    // =========================================================================
+    // 6. ЛОГІКА КАРТОК (FLASHCARDS) З АДАПТИВНИМ ПОВТОРЕННЯМ
+    // =========================================================================
     function setCardFilter(filter) {
       fcFilter = filter;
       ['unlearned', 'hard', 'all'].forEach(f => {
         const btn = document.getElementById(`fc-filter-${f}`);
-        btn.className = f === filter
-          ? 'px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition'
-          : 'px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 transition';
+        if (f === filter) {
+          btn.className = 'px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 transition';
+        }
       });
       rebuildFlashcardDeck();
     }
@@ -1150,17 +1158,25 @@
     function rebuildFlashcardDeck(keepPosition = false) {
       const previousWordId = fcDeck[fcIndex]?.id;
       let filtered = [];
-      if (fcFilter === 'unlearned') filtered = words.filter(w => !w.learned);
-      else if (fcFilter === 'hard') filtered = words.filter(w => !w.learned && (w.weight >= 4 || w.wrongCount > 0));
-      else filtered = [...words];
 
+      if (fcFilter === 'unlearned') {
+        filtered = words.filter(w => !w.learned);
+      } else if (fcFilter === 'hard') {
+        filtered = words.filter(w => !w.learned && (w.weight >= 4 || w.wrongCount > 0));
+      } else {
+        filtered = [...words];
+      }
+
+      // Сортуємо так, щоб слова з вищою вагою (незнайомі) йшли вище
       fcDeck = weightedShuffle(filtered);
+
       if (keepPosition && previousWordId) {
         const foundIdx = fcDeck.findIndex(w => w.id === previousWordId);
         fcIndex = foundIdx >= 0 ? foundIdx : 0;
       } else {
         fcIndex = 0;
       }
+
       if (fcIndex >= fcDeck.length) fcIndex = Math.max(0, fcDeck.length - 1);
       renderCurrentCard();
     }
@@ -1187,6 +1203,14 @@
         controls.classList.add('hidden');
         emptyState.classList.remove('hidden');
         counter.textContent = '0 / 0';
+
+        if (fcFilter === 'hard') {
+          document.getElementById('fc-empty-title').textContent = 'Складних слів немає! 🔥';
+          document.getElementById('fc-empty-desc').textContent = 'У тебе зараз немає слів із помилками. Продовжуй тренування!';
+        } else {
+          document.getElementById('fc-empty-title').textContent = 'Чудова робота! Усі слова вивчено!';
+          document.getElementById('fc-empty-desc').textContent = 'Ти позначив усі слова у списку як вивчені. Можеш повторити їх усі або додати нові в розділі «Словник».';
+        }
         return;
       }
 
@@ -1201,10 +1225,13 @@
       document.getElementById('fc-ua-word').textContent = word.ua;
 
       const badge = document.getElementById('fc-status-badge');
-      badge.textContent = word.learned ? 'Вивчено ✓' : 'На повторенні';
-      badge.className = word.learned
-        ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800'
-        : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+      if (word.learned) {
+        badge.textContent = 'Вивчено ✓';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        badge.textContent = 'На повторенні';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+      }
 
       const weightBadge = document.getElementById('fc-weight-badge');
       if (!word.learned && (word.weight >= 4 || word.wrongCount > 0)) {
@@ -1218,11 +1245,17 @@
     function flipCard() {
       if (fcDeck.length === 0) return;
       isCardFlipped = !isCardFlipped;
-      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isCardFlipped);
+      const inner = document.getElementById('flashcard-inner');
+      if (isCardFlipped) {
+        inner.classList.add('rotate-y-180');
+      } else {
+        inner.classList.remove('rotate-y-180');
+      }
     }
 
     function speakCurrentCard() {
-      if (fcDeck.length > 0) speakText(fcDeck[fcIndex].en);
+      if (fcDeck.length === 0) return;
+      speakText(fcDeck[fcIndex].en);
     }
 
     function nextCard() {
@@ -1241,12 +1274,17 @@
       if (fcDeck.length === 0) return;
       const currentWord = fcDeck[fcIndex];
       const target = words.find(w => w.id === currentWord.id);
+
       recordWordAttempt(currentWord.id, learned);
+
       if (target) {
         target.learned = learned;
-        if (learned) target.weight = 1;
+        if (learned) {
+          target.weight = 1;
+        }
         saveWords();
       }
+
       if (learned) {
         showToast(`«${currentWord.en}» позначено як вивчене!`, '✅');
         if (fcFilter === 'unlearned' || fcFilter === 'hard') {
@@ -1257,6 +1295,7 @@
         }
       } else {
         showToast(`«${currentWord.en}» додано до частих повторень 🔥`, '🔄');
+        // Підмішуємо слово ще раз через 2-3 картки, щоб закріпити
         if (fcDeck.length > 2) {
           const reinsertPos = Math.min(fcDeck.length, fcIndex + 3);
           fcDeck.splice(reinsertPos, 0, target || currentWord);
@@ -1265,31 +1304,48 @@
       nextCard();
     }
 
-    // ТЕСТ
+    // =========================================================================
+    // 7. ЛОГІКА ТЕСТУ (QUIZ) З ПРІОРИТЕТОМ НЕЗНАЙОМИХ СЛІВ
+    // =========================================================================
     function setQuizDirection(dir) {
       quizDirection = dir;
-      document.getElementById('quiz-dir-en-ua').className = dir === 'en-ua'
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
-      document.getElementById('quiz-dir-ua-en').className = dir === 'ua-en'
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      const btnEnUa = document.getElementById('quiz-dir-en-ua');
+      const btnUaEn = document.getElementById('quiz-dir-ua-en');
+      if (dir === 'en-ua') {
+        btnEnUa.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+        btnUaEn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        btnUaEn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+        btnEnUa.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
       generateQuizQuestion();
     }
 
     function generateQuizQuestion() {
-      if (words.length < 4) return;
+      if (words.length < 4) {
+        document.getElementById('quiz-question').textContent = 'Додайте хоча б 4 слова у словник';
+        document.getElementById('quiz-options').innerHTML = '';
+        return;
+      }
+
       quizAnswered = false;
       document.getElementById('quiz-next-wrap').classList.add('hidden');
 
       const prevId = currentQuizWord ? currentQuizWord.id : null;
       const unlearned = words.filter(w => !w.learned);
+      // 85% шанс обрати зі слів на вивченні, з урахуванням їх ваги (помилок)
       const pool = (unlearned.length > 0 && Math.random() < 0.85) ? unlearned : words;
       currentQuizWord = pickWeightedWord(pool, prevId);
 
+      // Позначаємо, якщо слово проблемне
       const hardBadge = document.getElementById('quiz-hard-badge');
-      hardBadge.classList.toggle('hidden', !(!currentQuizWord.learned && (currentQuizWord.weight >= 4 || currentQuizWord.wrongCount > 0)));
+      if (!currentQuizWord.learned && (currentQuizWord.weight >= 4 || currentQuizWord.wrongCount > 0)) {
+        hardBadge.classList.remove('hidden');
+      } else {
+        hardBadge.classList.add('hidden');
+      }
 
+      // Підбір 3 неправильних варіантів
       const distractors = [];
       const shuffledAll = [...words].sort(() => Math.random() - 0.5);
       for (const item of shuffledAll) {
@@ -1300,45 +1356,73 @@
       }
 
       const options = [currentQuizWord, ...distractors].sort(() => Math.random() - 0.5);
-      document.getElementById('quiz-prompt-label').textContent = quizDirection === 'en-ua' ? 'Обери правильний переклад' : 'Як це буде англійською?';
-      document.getElementById('quiz-question').textContent = quizDirection === 'en-ua' ? currentQuizWord.en : currentQuizWord.ua;
-      document.getElementById('quiz-speak-btn').classList.toggle('hidden', quizDirection !== 'en-ua');
+
+      const questionEl = document.getElementById('quiz-question');
+      const labelEl = document.getElementById('quiz-prompt-label');
+      const speakBtn = document.getElementById('quiz-speak-btn');
+
+      if (quizDirection === 'en-ua') {
+        labelEl.textContent = 'Обери правильний переклад';
+        questionEl.textContent = currentQuizWord.en;
+        speakBtn.classList.remove('hidden');
+      } else {
+        labelEl.textContent = 'Як це буде англійською?';
+        questionEl.textContent = currentQuizWord.ua;
+        speakBtn.classList.add('hidden');
+      }
 
       const optionsContainer = document.getElementById('quiz-options');
       optionsContainer.innerHTML = '';
+
       options.forEach((opt, index) => {
         const btn = document.createElement('button');
         btn.className = 'quiz-opt-btn w-full text-left px-5 py-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 font-semibold text-slate-800 transition flex items-center justify-between gap-3';
         btn.dataset.wordId = opt.id;
         const displayText = quizDirection === 'en-ua' ? opt.ua : opt.en;
-        btn.innerHTML = `<span class="flex items-center gap-3"><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center">${index + 1}</span><span>${escapeHtml(displayText)}</span></span><span class="status-icon text-lg"></span>`;
-        btn.onclick = () => handleQuizAnswer(opt.id);
+        btn.innerHTML = `
+          <span class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center">${index + 1}</span>
+            <span>${escapeHtml(displayText)}</span>
+          </span>
+          <span class="status-icon text-lg"></span>
+        `;
+        btn.onclick = () => handleQuizAnswer(opt.id, btn);
         optionsContainer.appendChild(btn);
       });
     }
 
-    function handleQuizAnswer(selectedId) {
+    function handleQuizAnswer(selectedId, clickedBtn) {
       if (quizAnswered) return;
       quizAnswered = true;
+
       const isCorrect = selectedId === currentQuizWord.id;
       recordWordAttempt(currentQuizWord.id, isCorrect);
-      if (!isCorrect) showToast(`Запам'ятай: «${currentQuizWord.en}» — «${currentQuizWord.ua}»`, '📌');
+
+      if (!isCorrect) {
+        showToast(`Запам'ятай: «${currentQuizWord.en}» — це «${currentQuizWord.ua}». Слово випадатиме частіше!`, '📌');
+      }
+
       speakText(currentQuizWord.en);
 
       document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
         btn.disabled = true;
+        btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/40');
         const id = btn.dataset.wordId;
         const iconSpan = btn.querySelector('.status-icon');
+
         if (id === currentQuizWord.id) {
+          btn.classList.remove('border-slate-200');
           btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
           iconSpan.textContent = '✅';
         } else if (id === selectedId && !isCorrect) {
+          btn.classList.remove('border-slate-200');
           btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900', 'animate-shake');
           iconSpan.textContent = '❌';
         } else {
           btn.classList.add('opacity-50');
         }
       });
+
       document.getElementById('quiz-next-wrap').classList.remove('hidden');
     }
 
@@ -1346,7 +1430,9 @@
       if (currentQuizWord) speakText(currentQuizWord.en);
     }
 
-    // ПРАВОПИС
+    // =========================================================================
+    // 8. ЛОГІКА ПРАВОПИСУ (SPELLING) З ПРІОРИТЕТОМ НЕЗНАЙОМИХ СЛІВ
+    // =========================================================================
     function generateSpellingQuestion() {
       if (words.length === 0) return;
       spellAnswered = false;
@@ -1357,7 +1443,13 @@
       const pool = (unlearned.length > 0 && Math.random() < 0.85) ? unlearned : words;
       currentSpellWord = pickWeightedWord(pool, prevId);
 
-      document.getElementById('spell-hard-badge').classList.toggle('hidden', !(!currentSpellWord.learned && (currentSpellWord.weight >= 4 || currentSpellWord.wrongCount > 0)));
+      const hardBadge = document.getElementById('spell-hard-badge');
+      if (!currentSpellWord.learned && (currentSpellWord.weight >= 4 || currentSpellWord.wrongCount > 0)) {
+        hardBadge.classList.remove('hidden');
+      } else {
+        hardBadge.classList.add('hidden');
+      }
+
       document.getElementById('spell-ua-word').textContent = currentSpellWord.ua;
       document.getElementById('spell-hint-text').textContent = '';
 
@@ -1365,25 +1457,39 @@
       input.value = '';
       input.disabled = false;
       input.className = 'w-full px-5 py-4 text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition';
+
       document.getElementById('spell-feedback').classList.add('hidden');
+      const submitBtn = document.getElementById('spell-submit-btn');
+      submitBtn.textContent = 'Перевірити';
+      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition';
       document.getElementById('spell-skip-btn').classList.remove('hidden');
-      document.getElementById('spell-submit-btn').textContent = 'Перевірити';
     }
 
     function giveSpellingHint() {
       if (!currentSpellWord || spellAnswered) return;
       const target = currentSpellWord.en;
       spellHintLevel = Math.min(spellHintLevel + 1, target.length);
+
       let masked = '';
       for (let i = 0; i < target.length; i++) {
-        masked += (target[i] === ' ' || target[i] === "'" || i < spellHintLevel) ? target[i] : '_';
+        if (target[i] === ' ' || target[i] === "'") {
+          masked += target[i];
+        } else if (i < spellHintLevel) {
+          masked += target[i];
+        } else {
+          masked += '_';
+        }
       }
       document.getElementById('spell-hint-text').textContent = masked.split('').join(' ');
       document.getElementById('spell-input').focus();
     }
 
     function normalizeAnswer(str) {
-      return str.trim().toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ');
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[’`]/g, "'")
+        .replace(/\s+/g, ' ');
     }
 
     function checkSpelling() {
@@ -1392,27 +1498,54 @@
         setTimeout(() => document.getElementById('spell-input').focus(), 50);
         return;
       }
+
       const input = document.getElementById('spell-input');
-      if (!input.value.trim()) return;
+      const userVal = input.value;
+      if (!userVal.trim()) {
+        input.classList.add('animate-shake');
+        setTimeout(() => input.classList.remove('animate-shake'), 350);
+        return;
+      }
 
       spellAnswered = true;
       input.disabled = true;
-      const isCorrect = normalizeAnswer(input.value) === normalizeAnswer(currentSpellWord.en);
+
+      const isCorrect = normalizeAnswer(userVal) === normalizeAnswer(currentSpellWord.en);
       recordWordAttempt(currentSpellWord.id, isCorrect);
       speakText(currentSpellWord.en);
 
       const feedbackBox = document.getElementById('spell-feedback');
+      const feedbackTitle = document.getElementById('spell-feedback-title');
+      const feedbackAnswer = document.getElementById('spell-feedback-answer');
+
       feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
-      feedbackBox.classList.add('border', ...(isCorrect ? ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200'] : ['bg-rose-50', 'text-rose-800', 'border-rose-200']));
-      document.getElementById('spell-feedback-title').textContent = isCorrect ? '🎉 Правильно!' : '❌ Є помилка (слово траплятиметься частіше):';
-      document.getElementById('spell-feedback-answer').textContent = currentSpellWord.en;
+      feedbackBox.classList.add('border');
+
+      if (isCorrect) {
+        input.classList.remove('border-slate-200');
+        input.classList.add('border-emerald-500', 'bg-emerald-50/40', 'text-emerald-900');
+        feedbackBox.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        feedbackTitle.textContent = '🎉 Правильно! Чудова пам’ять!';
+        feedbackAnswer.textContent = currentSpellWord.en;
+      } else {
+        input.classList.remove('border-slate-200');
+        input.classList.add('border-rose-500', 'bg-rose-50/40', 'text-rose-900', 'animate-shake');
+        feedbackBox.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+        feedbackTitle.textContent = '❌ Є помилка (слово траплятиметься частіше):';
+        feedbackAnswer.textContent = currentSpellWord.en;
+      }
 
       document.getElementById('spell-skip-btn').classList.add('hidden');
-      document.getElementById('spell-submit-btn').textContent = 'Наступне слово →';
+      const submitBtn = document.getElementById('spell-submit-btn');
+      submitBtn.textContent = 'Наступне слово →';
+      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow-md transition';
     }
 
     function skipSpellingWord() {
-      if (currentSpellWord) recordWordAttempt(currentSpellWord.id, false);
+      if (currentSpellWord) {
+        recordWordAttempt(currentSpellWord.id, false);
+        showToast(`«${currentSpellWord.en}» — ${currentSpellWord.ua}. Додано на часте повторення`, '🔄');
+      }
       generateSpellingQuestion();
       document.getElementById('spell-input').focus();
     }
@@ -1421,13 +1554,18 @@
       if (currentSpellWord) speakText(currentSpellWord.en);
     }
 
-    // СЛОВНИК
+    // =========================================================================
+    // 9. КЕРУВАННЯ СЛОВНИКОМ (CRUD + ПОШУК)
+    // =========================================================================
     function setDictFilter(filter) {
       dictFilter = filter;
       ['all', 'hard', 'learned', 'unlearned'].forEach(f => {
-        document.getElementById(`dict-filter-${f}`).className = f === filter
-          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition'
-          : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        const btn = document.getElementById(`dict-filter-${f}`);
+        if (f === filter) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        }
       });
       renderDictionary();
     }
@@ -1435,40 +1573,56 @@
     function renderDictionary() {
       const searchQuery = document.getElementById('dict-search').value.trim().toLowerCase();
       const listEl = document.getElementById('dict-list');
+
       const filtered = words.filter(w => {
         if (dictFilter === 'learned' && !w.learned) return false;
         if (dictFilter === 'unlearned' && w.learned) return false;
         if (dictFilter === 'hard' && (w.learned || (w.weight < 4 && w.wrongCount === 0))) return false;
-        if (searchQuery) return w.en.toLowerCase().includes(searchQuery) || w.ua.toLowerCase().includes(searchQuery);
+        if (searchQuery) {
+          return w.en.toLowerCase().includes(searchQuery) || w.ua.toLowerCase().includes(searchQuery);
+        }
         return true;
       });
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="col-span-full bg-white rounded-3xl border border-slate-200/80 p-8 text-center"><p class="text-slate-500 text-sm">Слів не знайдено 🔍</p></div>`;
+        listEl.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-slate-200/80 p-8 text-center">
+            <p class="text-slate-500 text-sm">За вашим запитом слів не знайдено 🔍</p>
+          </div>
+        `;
         return;
       }
 
       listEl.innerHTML = filtered.map(word => {
         const isHard = !word.learned && (word.weight >= 4 || word.wrongCount > 0);
         return `
-          <div class="bg-white rounded-2xl border ${word.learned ? 'border-emerald-200/80' : (isHard ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200/80')} p-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <button onclick="speakText('${escapeAttr(word.en)}')" class="w-9 h-9 shrink-0 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition">🔊</button>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <p class="font-bold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(word.en)}</p>
-                  ${isHard ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 shrink-0">🔥 ×${Math.max(1, Math.round(word.weight / 2))}</span>` : ''}
-                </div>
-                <p class="text-xs sm:text-sm text-slate-500 truncate">${escapeHtml(word.ua)}</p>
+        <div class="bg-white rounded-2xl border ${word.learned ? 'border-emerald-200/80 bg-emerald-50/10' : (isHard ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200/80')} p-3.5 flex items-center justify-between gap-3 hover:shadow-sm transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="speakText('${escapeAttr(word.en)}')" class="w-9 h-9 shrink-0 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition active:scale-90" title="Прослухати">
+              🔊
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <p class="font-bold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(word.en)}</p>
+                ${isHard ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 shrink-0" title="Помилок: ${word.wrongCount}">🔥 ×${Math.max(1, Math.round(word.weight / 2))}</span>` : ''}
               </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="toggleWordLearned('${word.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${word.learned ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${word.learned ? 'Вивчено ✓' : 'Вчу'}</button>
-              <button onclick="openEditModal('${word.id}')" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 transition">✏️</button>
-              <button onclick="deleteWord('${word.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 transition">🗑️</button>
+              <p class="text-xs sm:text-sm text-slate-500 truncate">${escapeHtml(word.ua)}</p>
             </div>
           </div>
-        `;
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleWordLearned('${word.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${word.learned ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-amber-100 hover:text-amber-800'}" title="Змінити статус вивчення">
+              ${word.learned ? 'Вивчено ✓' : 'Вчу'}
+            </button>
+            <button onclick="openEditModal('${word.id}')" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Редагувати">
+              ✏️
+            </button>
+            <button onclick="deleteWord('${word.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Видалити">
+              🗑️
+            </button>
+          </div>
+        </div>
+      `;
       }).join('');
     }
 
@@ -1476,17 +1630,26 @@
       const word = words.find(w => w.id === id);
       if (!word) return;
       word.learned = !word.learned;
-      word.weight = word.learned ? 1 : 3;
+      if (word.learned) {
+        word.weight = 1;
+      } else {
+        word.weight = 3;
+      }
       saveWords();
       renderDictionary();
     }
 
     function deleteWord(id) {
-      words = words.filter(w => w.id !== id);
+      const idx = words.findIndex(w => w.id === id);
+      if (idx === -1) return;
+      const deleted = words[idx];
+      words.splice(idx, 1);
       saveWords();
       renderDictionary();
+      showToast(`Слово «${deleted.en}» видалено`, '🗑️');
     }
 
+    // Модальне вікно додавання / редагування
     function openAddModal() {
       document.getElementById('modal-title').textContent = 'Додати нове слово';
       document.getElementById('modal-word-id').value = '';
@@ -1495,6 +1658,7 @@
       const modal = document.getElementById('word-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      document.getElementById('modal-en-input').focus();
     }
 
     function openEditModal(id) {
@@ -1507,6 +1671,7 @@
       const modal = document.getElementById('word-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      document.getElementById('modal-en-input').focus();
     }
 
     function closeWordModal() {
@@ -1523,20 +1688,41 @@
 
       if (id) {
         const word = words.find(w => w.id === id);
-        if (word) { word.en = en; word.ua = ua; }
+        if (word) {
+          word.en = en;
+          word.ua = ua;
+          showToast('Зміни збережено', '✅');
+        }
       } else {
-        words.unshift({ id: 'w_' + Date.now(), en, ua, learned: false, weight: 4, wrongCount: 0, correctCount: 0 });
+        const exists = words.some(w => w.en.toLowerCase() === en.toLowerCase());
+        if (exists) {
+          showToast('Таке слово вже є у словнику!', '⚠️');
+          return;
+        }
+        words.unshift({
+          id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          en,
+          ua,
+          learned: false,
+          weight: 4, // Нове слово одразу отримує підвищений пріоритет
+          wrongCount: 0,
+          correctCount: 0
+        });
+        showToast(`Додано: ${en} — ${ua}`, '✨');
       }
+
       saveWords();
       renderDictionary();
       closeWordModal();
     }
 
+    // Масовий імпорт
     function openBulkModal() {
       document.getElementById('bulk-textarea').value = '';
       const modal = document.getElementById('bulk-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      document.getElementById('bulk-textarea').focus();
     }
 
     function closeBulkModal() {
@@ -1546,27 +1732,41 @@
     }
 
     function processBulkImport() {
-      const lines = document.getElementById('bulk-textarea').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      let added = 0;
+      const raw = document.getElementById('bulk-textarea').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let addedCount = 0;
+
       lines.forEach(line => {
         const match = line.match(/^(.+?)\s*(?:[-—–=]|\t)\s*(.+)$/);
         if (match) {
           const en = match[1].trim();
           const ua = match[2].trim();
           if (en && ua && !words.some(w => w.en.toLowerCase() === en.toLowerCase())) {
-            words.unshift({ id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), en, ua, learned: false, weight: 4, wrongCount: 0, correctCount: 0 });
-            added++;
+            words.unshift({
+              id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              en,
+              ua,
+              learned: false,
+              weight: 4,
+              wrongCount: 0,
+              correctCount: 0
+            });
+            addedCount++;
           }
         }
       });
-      if (added > 0) {
+
+      if (addedCount > 0) {
         saveWords();
         renderDictionary();
         closeBulkModal();
-        showToast(`Додано слів: ${added}`, '🎉');
+        showToast(`Успішно додано нових слів: ${addedCount}`, '🎉');
+      } else {
+        showToast('Не знайдено нових пар у форматі "Слово - Переклад"', '⚠️');
       }
     }
 
+    // Скидання прогресу
     function openResetModal() {
       const modal = document.getElementById('reset-modal');
       modal.classList.remove('hidden');
@@ -1580,7 +1780,12 @@
     }
 
     function resetProgressOnly() {
-      words.forEach(w => { w.learned = false; w.weight = 2; w.wrongCount = 0; w.correctCount = 0; });
+      words.forEach(w => {
+        w.learned = false;
+        w.weight = 2;
+        w.wrongCount = 0;
+        w.correctCount = 0;
+      });
       globalStats = { streak: 0, bestStreak: 0, totalCorrect: 0, totalWrong: 0 };
       sessionStats = { correct: 0, wrong: 0, startTime: Date.now() };
       saveGlobalStats();
@@ -1588,6 +1793,7 @@
       renderDictionary();
       rebuildFlashcardDeck();
       closeResetModal();
+      showToast('Весь прогрес та статистику скинуто', '🔄');
     }
 
     function resetToFactoryDefaults() {
@@ -1599,121 +1805,158 @@
       renderDictionary();
       rebuildFlashcardDeck();
       closeResetModal();
+      showToast('Початковий словник відновлено', '📚');
     }
 
+    // =========================================================================
+    // 10. ДОПОМІЖНІ ФУНКЦІЇ ТА ГАРЯЧІ КЛАВІШІ
+    // =========================================================================
     let toastTimeout = null;
     function showToast(text, icon = '✨') {
       const toast = document.getElementById('toast');
       document.getElementById('toast-text').textContent = text;
       document.getElementById('toast-icon').textContent = icon;
+
       toast.classList.remove('translate-y-20', 'opacity-0');
       clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2600);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
 
-    // РЕЧЕННЯ (50 ЗАПИТАНИХ + 10 ЗІ СЛОВНИКА)
-    const REQUESTED_SENTENCES = [
-      ["What is your name?", "Як тебе звати?", ["what's your name"], "Питання про ім'я: What is your name?"],
-      ["Where are you from?", "Звідки ти родом?", [], "Походження: Where are you from?"],
-      ["Where do you live?", "Де ти живеш?", [], "Місце проживання: Where do you live?"],
-      ["How old are you?", "Скільки тобі років?", [], "Вік: How old are you?"],
-      ["Are you from Ukraine?", "Ти з України?", [], "Питання з дієсловом Are: Are you from Ukraine?"],
-      ["What is your job?", "Ким ти працюєш?", ["what's your job", "what do you do"], "Професія: What is your job?"],
-      ["Do you speak English?", "Ти розмовляєш англійською?", [], "Звичка / вміння: Do you speak English?"],
-      ["Can you help me?", "Ти можеш мені допомогти?", [], "Прохання про допомогу: Can you help me?"],
-      ["I don't understand you.", "Я тебе не розумію.", ["i do not understand you"], "Заперечення: I don't understand you."],
-      ["Please, repeat it.", "Будь ласка, повтори це.", ["please repeat it", "repeat it please"], "Прохання повторити: Please, repeat it."],
-      ["Can I have these pencils?", "Чи можу я взяти ці олівці?", ["can i get these pencils"], "Множина «ці» = these: Can I have these pencils?"],
-      ["How much are these pens?", "Скільки коштують ці ручки?", ["how much do these pens cost"], "Ціна в множині: How much are these pens?"],
-      ["Where is my phone?", "Де мій телефон?", ["where's my phone"], "Місцезнаходження: Where is my phone?"],
-      ["Is this your bag?", "Це твоя сумка?", [], "Однина «це» поруч: Is this your bag?"],
-      ["Are those your keys?", "То твої ключі?", ["are those your key"], "Множина віддалік «то/ті» = those: Are those your keys?"],
-      ["I need a new notebook.", "Мені потрібен новий зошит.", [], "Потреба: I need a new notebook."],
-      ["Do you have a pen?", "У тебе є ручка?", ["have you got a pen"], "Наявність: Do you have a pen?"],
-      ["I want to buy this shirt.", "Я хочу купити цю сорочку.", [], "Бажання купити: I want to buy this shirt."],
-      ["These shoes are very nice.", "Ці черевики дуже гарні.", [], "Множина: These shoes are very nice."],
-      ["That shop is closed.", "Той магазин зачинений.", ["that store is closed"], "Віддалене «той» = that: That shop is closed."],
-      ["Where is New York?", "Де знаходиться Нью-Йорк?", ["where's new york"], "Місце на карті: Where is New York?"],
-      ["Is this your house?", "Це твій будинок?", [], "Питання з Is this: Is this your house?"],
-      ["Where are we now?", "Де ми зараз?", [], "Форма «ми»: Where are we now?"],
-      ["They are at home.", "Вони вдома.", ["they're at home"], "Форма «вони»: They are at home."],
-      ["He is at work.", "Він на роботі.", ["he's at work"], "Форма «він»: He is at work."],
-      ["She is in the kitchen.", "Вона на кухні.", ["she's in the kitchen"], "Форма «вона»: She is in the kitchen."],
-      ["The bus is here.", "Автобус тут.", ["the bus's here"], "Вказівка «тут» = here: The bus is here."],
-      ["Are you at school?", "Ви в школі?", [], "Звертання «ви/ти»: Are you at school?"],
-      ["I am going home.", "Я йду додому.", ["i'm going home"], "Рух додому: I am going home."],
-      ["We are in the city.", "Ми в місті.", ["we're in the city"], "Форма «ми»: We are in the city."],
-      ["I am hungry.", "Я голодний.", ["i'm hungry"], "Стан «голодний» = hungry: I am hungry."],
-      ["Are you tired?", "Ти втомлений?", [], "Стан «втомлений» = tired: Are you tired?"],
-      ["We need some water.", "Нам потрібна вода.", [], "Форма «нам» + some water: We need some water."],
-      ["They are watching TV.", "Вони дивляться телевізор.", ["they're watching tv"], "Форма «вони»: They are watching TV."],
-      ["He is cooking dinner.", "Він готує вечерю.", ["he's cooking dinner"], "Форма «він»: He is cooking dinner."],
-      ["She is drinking coffee.", "Вона п'є каву.", ["she's drinking coffee"], "Форма «вона»: She is drinking coffee."],
-      ["I don't have time.", "У мене немає часу.", ["i do not have time"], "Нестача часу: I don't have time."],
-      ["Do you want some tea?", "Ти хочеш чаю?", [], "Пропозиція: Do you want some tea?"],
-      ["The children are sleeping.", "Діти сплять.", [], "Множина: The children are sleeping."],
-      ["It is very cold today.", "Сьогодні дуже холодно.", ["it's very cold today"], "Погода сьогодні: It is very cold today."],
-      ["Can you open the door?", "Можеш відчинити двері?", [], "Прохання: Can you open the door?"],
-      ["Can I sit here?", "Можна мені тут сісти?", [], "Дозвіл сісти тут: Can I sit here?"],
-      ["What are you doing?", "Що ти робиш?", ["what're you doing"], "Дія зараз: What are you doing?"],
-      ["Where are they going?", "Куди вони йдуть?", ["where're they going"], "Напрямок «вони»: Where are they going?"],
-      ["Is he your brother?", "Він твій брат?", [], "Питання про брата: Is he your brother?"],
-      ["Are these your books?", "Це твої книги?", [], "Множина «ці книги» = these books: Are these your books?"],
-      ["We don't know.", "Ми не знаємо.", ["we do not know"], "Форма «ми не знаємо»: We don't know."],
-      ["She doesn't like coffee.", "Вона не любить каву.", ["she does not like coffee"], "Однина 3 особа doesn't: She doesn't like coffee."],
-      ["They don't understand English.", " Вони не розуміють англійську.", ["they do not understand english"], "Форма «вони не розуміють»: They don't understand English."],
-      ["Everything is okay.", "Усе добре.", ["everything's okay", "everything is ok"], "Позитивна відповідь: Everything is okay."]
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      if (currentTab === 'flashcards') {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipCard();
+        } else if (e.code === 'ArrowRight') {
+          nextCard();
+        } else if (e.code === 'ArrowLeft') {
+          prevCard();
+        }
+      } else if (currentTab === 'quiz' && !quizAnswered) {
+        if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
+          const idx = parseInt(e.code.replace('Digit', ''), 10) - 1;
+          const btns = document.querySelectorAll('.quiz-opt-btn');
+          if (btns[idx]) btns[idx].click();
+        }
+      } else if (currentTab === 'quiz' && quizAnswered && e.code === 'Enter') {
+        generateQuizQuestion();
+      }
+    });
+
+    // =========================================================================
+    // 11. СКЛАДАННЯ РЕЧЕНЬ (SENTENCE BUILDER)
+    // =========================================================================
+    const SENTENCE_TEMPLATES = [
+      {
+        ua: "Чи можу я взяти / купити ті ручки?",
+        en: "Can I have those pens?",
+        accepted: ["can i have those pens", "can i buy those pens"],
+        hint: "Починається з: Can I have ... (множина «ті» = those)"
+      },
+      {
+        ua: "Скільки коштують ті ручки?",
+        en: "How much are those pens?",
+        accepted: ["how much are those pens", "how much do those pens cost"],
+        hint: "Питання ціни в множині: How much are those ...?"
+      },
+      {
+        ua: "Скільки коштує цей ліхтарик?",
+        en: "How much is this flashlight?",
+        accepted: ["how much is this flashlight", "how much does this flashlight cost"],
+        hint: "Питання ціни в однині: How much is this ...?"
+      },
+      {
+        ua: "Чи можу я отримати склянку води?",
+        en: "Can I have a glass of water?",
+        accepted: ["can i have a glass of water", "can i get a glass of water"],
+        hint: "Ввічливе прохання: Can I have a glass of ...?"
+      },
+      {
+        ua: "Мені потрібні рукавички та рюкзак.",
+        en: "I need gloves and a backpack.",
+        accepted: ["i need gloves and a backpack", "i need a backpack and gloves"],
+        hint: "Конструкція: I need ... and a ..."
+      },
+      {
+        ua: "Де мій гаманець?",
+        en: "Where is my wallet?",
+        accepted: ["where is my wallet", "where's my wallet"],
+        hint: "Питання про місце: Where is my ...?"
+      },
+      {
+        ua: "Я не розумію, повтори, будь ласка.",
+        en: "I don't understand, repeat please.",
+        accepted: ["i don't understand repeat please", "i do not understand repeat please", "i don't understand please repeat"],
+        hint: "Заперечення: I don't understand ..."
+      },
+      {
+        ua: "Можеш почекати хвилину?",
+        en: "Can you wait a second?",
+        accepted: ["can you wait a second", "can you wait a minute"],
+        hint: "Прохання: Can you wait ...?"
+      },
+      {
+        ua: "Це дуже важливо сьогодні.",
+        en: "This is very important today.",
+        accepted: ["this is very important today", "it is very important today"],
+        hint: "Початок: This is very important ..."
+      },
+      {
+        ua: "Я йду додому зараз.",
+        en: "I am going home now.",
+        accepted: ["i am going home now", "i'm going home now"],
+        hint: "Дія зараз: I'm going ... now"
+      },
+      {
+        ua: "У тебе є парасолька?",
+        en: "Do you have an umbrella?",
+        accepted: ["do you have an umbrella", "have you got an umbrella"],
+        hint: "Зверни увагу на артикль перед голосною: an umbrella"
+      },
+      {
+        ua: "Не хвилюйся, усе буде добре.",
+        en: "Don't worry, it will be fine.",
+        accepted: ["don't worry it will be fine", "do not worry it will be fine", "don't worry everything will be well"],
+        hint: "Починається з: Don't worry ..."
+      }
     ];
 
-    let sentencePool = [];
+    let sentenceDeck = [];
     let sentenceIndex = 0;
     let currentSentence = null;
     let sentenceAnswered = false;
 
-    function buildSentencePool() {
-      const baseItems = REQUESTED_SENTENCES.map(([en, ua, extraAccepted, hint], idx) => ({
-        id: 'req_' + (idx + 1),
-        en,
-        ua,
-        accepted: [en, ...extraAccepted],
-        hint,
-        tag: `№${idx + 1} з 50`
-      }));
-
-      const vocabPractice = [
-        { en: "Bring my backpack and gloves.", ua: "Принеси мій рюкзак і рукавички.", accepted: ["bring my backpack and gloves"], hint: "Слова: bring, backpack, gloves", tag: "Словник" },
-        { en: "I need a flashlight now.", ua: "Мені потрібен ліхтарик зараз.", accepted: ["i need a flashlight now"], hint: "Слова: need, flashlight, now", tag: "Словник" },
-        { en: "Don't worry, wait a second.", ua: "Не хвилюйся, зачекай секунду.", accepted: ["don't worry wait a second", "do not worry wait a second"], hint: "Слова: don't worry, wait, second", tag: "Словник" },
-        { en: "It is cloudy and windy today.", ua: "Сьогодні хмарно і вітряно.", accepted: ["it is cloudy and windy today", "it's cloudy and windy today"], hint: "Слова: cloudy, windy, today", tag: "Словник" },
-        { en: "She is reading the dictionary.", ua: "Вона читає словник.", accepted: ["she is reading the dictionary", "she's reading the dictionary"], hint: "Слова: reading, dictionary", tag: "Словник" },
-        { en: "We have a lesson on Monday.", ua: "У нас є урок у понеділок.", accepted: ["we have a lesson on monday"], hint: "Слова: have, lesson, Monday", tag: "Словник" },
-        { en: "That laptop is on the table.", ua: "Той ноутбук на столі.", accepted: ["that laptop is on the table", "that laptop's on the table"], hint: "Слова: that, laptop, table", tag: "Словник" },
-        { en: "Are you hungry or thirsty?", ua: "Ти голодний чи спраглий?", accepted: ["are you hungry or thirsty"], hint: "Слова: hungry, or, thirsty", tag: "Словник" },
-        { en: "I guess he is at home.", ua: "Я гадаю, він удома.", accepted: ["i guess he is at home", "i guess he's at home"], hint: "Слова: I guess, home", tag: "Словник" },
-        { en: "The same thing in the morning.", ua: "Те саме вранці.", accepted: ["the same thing in the morning"], hint: "Слова: the same thing, morning", tag: "Словник" }
-      ];
-
-      sentencePool = [...baseItems, ...vocabPractice];
+    function initSentenceDeck() {
+      sentenceDeck = [...SENTENCE_TEMPLATES].sort(() => Math.random() - 0.5);
+      sentenceIndex = 0;
     }
 
     function generateSentenceQuestion() {
-      if (sentencePool.length === 0) buildSentencePool();
-      if (sentenceIndex >= sentencePool.length) sentenceIndex = 0;
+      if (sentenceDeck.length === 0 || sentenceIndex >= sentenceDeck.length) {
+        initSentenceDeck();
+      }
 
-      currentSentence = sentencePool[sentenceIndex];
+      currentSentence = sentenceDeck[sentenceIndex];
       sentenceAnswered = false;
 
-      document.getElementById('sent-counter').textContent = `Речення ${sentenceIndex + 1} / ${sentencePool.length}`;
-      document.getElementById('sent-source-badge').textContent = currentSentence.tag;
-      document.getElementById('sent-ua-prompt').textContent = currentSentence.ua.trim();
+      document.getElementById('sent-counter').textContent = `Речення ${sentenceIndex + 1} / ${sentenceDeck.length}`;
+      document.getElementById('sent-ua-prompt').textContent = currentSentence.ua;
       document.getElementById('sent-hint-text').textContent = '';
 
       const input = document.getElementById('sent-input');
@@ -1723,49 +1966,64 @@
 
       document.getElementById('sent-feedback').classList.add('hidden');
       document.getElementById('sent-skip-btn').classList.remove('hidden');
-      document.getElementById('sent-submit-btn').textContent = 'Перевірити';
+
+      const submitBtn = document.getElementById('sent-submit-btn');
+      submitBtn.textContent = 'Перевірити';
+      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition';
+
       renderSentenceWordBank(currentSentence.en);
     }
 
     function renderSentenceWordBank(targetSentence) {
-      const cleanTokens = targetSentence.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
-      const extras = ['this', 'that', 'these', 'those', 'do', 'does', 'are', 'is', 'we', 'they'].filter(
+      const cleanTokens = targetSentence
+        .replace(/[.,!?]/g, '')
+        .split(/\s+/)
+        .filter(Boolean);
+
+      const extras = ['this', 'that', 'is', 'are', 'have', 'much', 'many', 'please'].filter(
         w => !cleanTokens.map(t => t.toLowerCase()).includes(w)
       );
       const bankWords = [...cleanTokens, ...extras.slice(0, 2)].sort(() => Math.random() - 0.5);
 
       const bankEl = document.getElementById('sent-word-bank');
       bankEl.innerHTML = '';
+
       bankWords.forEach(token => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200/80 text-sm font-semibold transition active:scale-95';
         btn.textContent = token;
-        btn.onclick = () => {
-          if (sentenceAnswered) return;
-          const inp = document.getElementById('sent-input');
-          inp.value = inp.value.trim() ? `${inp.value.trim()} ${token}` : token;
-          inp.focus();
-        };
+        btn.onclick = () => appendWordToSentence(token);
         bankEl.appendChild(btn);
       });
     }
 
+    function appendWordToSentence(token) {
+      if (sentenceAnswered) return;
+      const input = document.getElementById('sent-input');
+      const current = input.value.trim();
+      input.value = current ? `${current} ${token}` : token;
+      input.focus();
+    }
+
     function clearSentenceBuilder() {
-      if (!sentenceAnswered) {
-        document.getElementById('sent-input').value = '';
-        document.getElementById('sent-input').focus();
-      }
+      if (sentenceAnswered) return;
+      document.getElementById('sent-input').value = '';
+      document.getElementById('sent-input').focus();
     }
 
     function giveSentenceHint() {
-      if (currentSentence && !sentenceAnswered) {
-        document.getElementById('sent-hint-text').textContent = `💡 ${currentSentence.hint}`;
-      }
+      if (!currentSentence || sentenceAnswered) return;
+      document.getElementById('sent-hint-text').textContent = `💡 ${currentSentence.hint}`;
     }
 
     function normalizeSentence(str) {
-      return str.trim().toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?]/g, '').replace(/\s+/g, ' ');
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[’`]/g, "'")
+        .replace(/[.,!?]/g, '')
+        .replace(/\s+/g, ' ');
     }
 
     function checkSentenceAnswer() {
@@ -1775,24 +2033,47 @@
         setTimeout(() => document.getElementById('sent-input').focus(), 50);
         return;
       }
+
       const input = document.getElementById('sent-input');
       const userNorm = normalizeSentence(input.value);
-      if (!userNorm) return;
+      if (!userNorm) {
+        input.classList.add('animate-shake');
+        setTimeout(() => input.classList.remove('animate-shake'), 350);
+        return;
+      }
 
       sentenceAnswered = true;
       input.disabled = true;
-      const isCorrect = currentSentence.accepted.map(normalizeSentence).includes(userNorm);
+
+      const acceptedNorm = currentSentence.accepted.map(normalizeSentence);
+      const isCorrect = acceptedNorm.includes(userNorm);
       recordAnswerStats(isCorrect);
       speakText(currentSentence.en);
 
       const feedback = document.getElementById('sent-feedback');
+      const title = document.getElementById('sent-feedback-title');
+      const ans = document.getElementById('sent-feedback-answer');
+
       feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
-      feedback.classList.add(...(isCorrect ? ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200'] : ['bg-rose-50', 'text-rose-800', 'border-rose-200']));
-      document.getElementById('sent-feedback-title').textContent = isCorrect ? '🎉 Правильно!' : '❌ Правильний варіант:';
-      document.getElementById('sent-feedback-answer').textContent = currentSentence.en;
+
+      if (isCorrect) {
+        input.classList.remove('border-slate-200');
+        input.classList.add('border-emerald-500', 'bg-emerald-50/40', 'text-emerald-900');
+        feedback.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        title.textContent = '🎉 Чудово! Речення складено правильно:';
+        ans.textContent = currentSentence.en;
+      } else {
+        input.classList.remove('border-slate-200');
+        input.classList.add('border-rose-500', 'bg-rose-50/40', 'text-rose-900', 'animate-shake');
+        feedback.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+        title.textContent = '❌ Є неточності. Правильний варіант:';
+        ans.textContent = currentSentence.en;
+      }
 
       document.getElementById('sent-skip-btn').classList.add('hidden');
-      document.getElementById('sent-submit-btn').textContent = 'Наступне речення →';
+      const submitBtn = document.getElementById('sent-submit-btn');
+      submitBtn.textContent = 'Наступне речення →';
+      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow-md transition';
     }
 
     function nextSentenceQuestion(countAsSkip = true) {
@@ -1806,247 +2087,7 @@
       if (currentSentence) speakText(currentSentence.en);
     }
 
-    // ДІАЛОГИ (72 СЦЕНАРІЇ)
-    const DIALOGUES_DATA = [
-      { id: 1, title: "Знайомство: як тебе звати і звідки ти", category: "ty-vy", focusLabel: "Форма: Ти", context: "Перша розмова під час знайомства", vocabWords: ["What", "Where", "From"], lines: [
-        { speaker: "A", en: "Hi! What is your name?", ua: "Привіт! Як тебе звати?" },
-        { speaker: "B", en: "My name is Andrii. Where are you from?", ua: "Мене звати Андрій. Звідки ти родом?" },
-        { speaker: "A", en: "I am from Ukraine. Where do you live now?", ua: "Я з України. Де ти зараз живеш?" },
-        { speaker: "B", en: "I live in Lviv.", ua: "Я живу у Львові." }
-      ]},
-      { id: 2, title: "Ввічливе звертання «Ви»", category: "ty-vy", focusLabel: "Форма: Ви", context: "Розмова з новою людиною або колегою", vocabWords: ["Speak", "Understand", "Repeat"], lines: [
-        { speaker: "A", en: "Excuse me, do you speak English?", ua: "Вибачте, ви розмовляєте англійською?" },
-        { speaker: "B", en: "A little. Please, repeat it slowly.", ua: "Трохи. Будь ласка, повторіть це повільно." },
-        { speaker: "A", en: "Can you help me find the station?", ua: "Чи можете ви допомогти мені знайти станцію?" },
-        { speaker: "B", en: "Yes, of course.", ua: "Так, звісно." }
-      ]},
-      { id: 3, title: "Плани команди «Ми»", category: "my-vony", focusLabel: "Форма: Ми", context: "Двоє обговорюють спільні дії", vocabWords: ["Team", "Going", "Duty", "Now"], lines: [
-        { speaker: "A", en: "Where are we now?", ua: "Де ми зараз?" },
-        { speaker: "B", en: "We are in the city, not far from the duty point.", ua: "Ми в місті, недалеко від чергування." },
-        { speaker: "A", en: "Are we going home now?", ua: "Ми йдемо додому зараз?" },
-        { speaker: "B", en: "Yes, let's go.", ua: "Так, ходімо." }
-      ]},
-      { id: 4, title: "Про інших: «Вони»", category: "my-vony", focusLabel: "Форма: Вони", context: "Розмова про групу людей або друзів", vocabWords: ["Understand", "Know", "Dinner"], lines: [
-        { speaker: "A", en: "Where are they going?", ua: "Куди вони йдуть?" },
-        { speaker: "B", en: "They are at home, cooking dinner.", ua: "Вони вдома, готують вечерю." },
-        { speaker: "A", en: "Do they understand English?", ua: "Вони розуміють англійську?" },
-        { speaker: "B", en: "No, they don't understand English yet.", ua: "Ні, вони ще не розуміють англійську." }
-      ]},
-      { id: 5, title: "Цей і ті: речі в магазині", category: "this-that-these-those", focusLabel: "Цей / Ці / Ті", context: "Покупець обирає канцелярію та речі", vocabWords: ["Pen", "Bag", "Need"], lines: [
-        { speaker: "A", en: "Can I have these pencils?", ua: "Чи можу я взяти ці олівці?" },
-        { speaker: "B", en: "Sure. How much are these pens?", ua: "Звісно. Скільки коштують ці ручки?" },
-        { speaker: "A", en: "And I need a new notebook and that bag.", ua: "І мені потрібен новий зошит та та сумка." },
-        { speaker: "B", en: "Everything is okay, here you go.", ua: "Усе добре, ось тримай." }
-      ]},
-      { id: 6, title: "Це / Цей / Той: речі поруч і здалеку", category: "this-that-these-those", focusLabel: "Це / Той / Ці", context: "Уточнення, про який предмет ідеться", vocabWords: ["Bag", "Laptop", "Table"], lines: [
-        { speaker: "A", en: "Is this your bag?", ua: "Це твоя сумка?" },
-        { speaker: "B", en: "No, this is my laptop. That bag is yours.", ua: "Ні, це мій ноутбук. Та сумка твоя." },
-        { speaker: "A", en: "Are those your keys on the table?", ua: "То твої ключі на столі?" },
-        { speaker: "B", en: "Yes, those are my keys.", ua: "Так, ті ключі мої." }
-      ]},
-      { id: 7, title: "Стан і самопочуття: ти і ми", category: "everyday", focusLabel: "Побут і стан", context: "Після довгого дня в дорозі", vocabWords: ["Hungry", "Thirsty", "Water", "Today"], lines: [
-        { speaker: "A", en: "Are you tired today?", ua: "Ти втомлений сьогодні?" },
-        { speaker: "B", en: "Yes, I am hungry and thirsty.", ua: "Так, я голодний і хочу пити." },
-        { speaker: "A", en: "We need some water and food.", ua: "Нам потрібна вода та їжа." },
-        { speaker: "B", en: "Let's stop here.", ua: "Зупинімось тут." }
-      ]},
-      { id: 8, title: "Він і вона: хто чим зайнятий", category: "my-vony", focusLabel: "Він / Вона", context: "Розмова про рідних і знайомих", vocabWords: ["Dinner", "Brother", "Understand"], lines: [
-        { speaker: "A", en: "Is he your brother?", ua: "Він твій брат?" },
-        { speaker: "B", en: "Yes, he is at work now.", ua: "Так, він зараз на роботі." },
-        { speaker: "A", en: "And where is she?", ua: "А де вона?" },
-        { speaker: "B", en: "She is in the kitchen, drinking coffee.", ua: "Вона на кухні, п'є каву." }
-      ]}
-    ];
-
-    // Доповнюємо до 72 унікальних діалогів (9-72) з комбінаціями ти/ви/ми/вони/цей/це/ці/ті та слів зі словника
-    (function expandDialoguesTo72() {
-      const scenarios = [
-        { cat: "ty-vy", focus: "Форма: Ти", title: "У класі чи на занятті", ctx: "Запитання під час уроку", a1: "Can you open the door?", ua1: "Можеш відчинити двері?", b1: "Yes, I can open it.", ub1: "Так, я можу відчинити.", a2: "What are you doing now?", ua2: "Що ти зараз робиш?", b2: "I am reading a lesson.", ub2: "Я читаю урок.", w: ["Door", "Lesson", "Now"] },
-        { cat: "ty-vy", focus: "Форма: Ви", title: "Уточнення в місті", ctx: "Ввічливе запитання перехожого", a1: "Are you from the city?", ua1: "Ви з цього міста?", b1: "Yes, I live here.", ub1: "Так, я тут живу.", a2: "Do you have a pen or paper?", ua2: "У вас є ручка чи папір?", b2: "Yes, here is a pen.", ub2: "Так, ось ручка.", w: ["Pen", "Paper", "Here"] },
-        { cat: "my-vony", focus: "Форма: Ми", title: "Навчання та практика", ctx: "Двоє студентів обговорюють завдання", a1: "Do we have a test today?", ua1: "У нас сьогодні є тест?", b1: "We don't know yet.", ub1: "Ми ще не знаємо.", a2: "Let's study together.", ua2: "Давай повчимося разом.", b2: "Good idea, I need help.", ub2: "Гарна ідея, мені потрібна допомога.", w: ["Study", "Need", "Today"] },
-        { cat: "my-vony", focus: "Форма: Вони", title: "Вечірні справи друзів", ctx: "Обговорення вечірніх планів", a1: "Are they at home this evening?", ua1: "Вони вдома цього вечора?", b1: "Yes, they are at home.", ub1: "Так, вони вдома.", a2: "They don't have time today.", ua2: "У них немає часу сьогодні.", b2: "Okay, we can call tomorrow.", ub2: "Добре, можемо зателефонувати завтра.", w: ["Evening", "Today"] },
-        { cat: "this-that-these-those", focus: "Цей / Той", context: "Вибір одягу та спорядження", a1: "Is this coat warm?", ua1: "Ця куртка тепла?", b1: "Yes, it is very good for cold weather.", ub1: "Так, вона дуже хороша для холодної погоди.", a2: "What about that hat?", ua2: "А як щодо того капелюха?", b2: "That hat is mine too.", ub2: "Той капелюх теж мій.", w: ["Coat", "Hat", "Too"] },
-        { cat: "this-that-these-those", focus: "Ці / Ті", context: "Огляд речей у кімнаті", a1: "Are these your books?", ua1: "Це твої книги?", b1: "No, those books are on the table.", ub1: "Ні, ті книги на столі.", a2: "And these gloves?", ua2: "А ці рукавички?", b2: "I need these gloves for today.", ub2: "Мені потрібні ці рукавички на сьогодні.", w: ["Table", "Gloves", "Need"] },
-        { cat: "everyday", focus: "Погода і дорога", context: "Вихід на вулицю вранці", a1: "How is the weather this morning?", ua1: "Яка погода сьогодні вранці?", b1: "It is very cold and windy.", ub1: "Дуже холодно і вітряно.", a2: "Do you need an umbrella?", ua2: "Тобі потрібна парасолька?", b2: "Yes, and a scarf.", ub2: "Так, і шарф.", w: ["Morning", "Windy", "Umbrella", "Scarf"] },
-        { cat: "everyday", focus: "Спорядження та поїздка", context: "Збори в дорогу", a1: "Where is my backpack and flashlight?", ua1: "Де мій рюкзак і ліхтарик?", b1: "They are near the door.", ub1: "Вони біля дверей.", a2: "Don't forget your wallet.", ua2: "Не забудь свій гаманець.", b2: "I have it now.", ub2: "Він уже в мене.", w: ["Backpack", "Flashlight", "Door", "Wallet"] }
-      ];
-
-      let nextId = DIALOGUES_DATA.length + 1;
-      for (let cycle = 0; cycle < 8; cycle++) {
-        for (const base of scenarios) {
-          if (nextId > 72) break;
-          DIALOGUES_DATA.push({
-            id: nextId,
-            title: `${base.title} (вар. ${cycle + 1})`,
-            category: base.cat,
-            focusLabel: base.focus,
-            context: base.ctx,
-            vocabWords: base.w,
-            lines: [
-              { speaker: "A", en: base.a1, ua: base.ua1 },
-              { speaker: "B", en: base.b1, ua: base.ub1 },
-              { speaker: "A", en: base.a2, ua: base.ua2 },
-              { speaker: "B", en: base.b2, ua: base.ub2 }
-            ]
-          });
-          nextId++;
-        }
-      }
-    })();
-
-    let dlgFilter = 'all';
-    let currentDialogueId = DIALOGUES_DATA[0].id;
-    let showDialogueTranslations = true;
-    let masteredDialogues = new Set();
-
-    function setDialogueFilter(filter) {
-      dlgFilter = filter;
-      document.querySelectorAll('.dlg-f-btn').forEach(btn => {
-        btn.className = 'dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
-      });
-      const active = document.getElementById(`dlg-f-${filter}`);
-      if (active) active.className = 'dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition';
-
-      const list = getFilteredDialogues();
-      if (list.length > 0 && !list.some(d => d.id === currentDialogueId)) {
-        currentDialogueId = list[0].id;
-      }
-      renderDialogueList();
-      renderCurrentDialogue();
-    }
-
-    function hasUnlearnedVocab(dlg) {
-      const unlearnedSet = new Set(words.filter(w => !w.learned).map(w => w.en.toLowerCase()));
-      return (dlg.vocabWords || []).some(vw => unlearnedSet.has(vw.toLowerCase()));
-    }
-
-    function getFilteredDialogues() {
-      if (dlgFilter === 'all') return DIALOGUES_DATA;
-      if (dlgFilter === 'learning') return DIALOGUES_DATA.filter(d => hasUnlearnedVocab(d));
-      return DIALOGUES_DATA.filter(d => d.category === dlgFilter);
-    }
-
-    function renderDialogueList() {
-      const list = getFilteredDialogues();
-      document.getElementById('dlg-list-count').textContent = `Показано: ${list.length}`;
-      const container = document.getElementById('dlg-list');
-
-      container.innerHTML = list.map(d => {
-        const isSelected = d.id === currentDialogueId;
-        const isMastered = masteredDialogues.has(d.id);
-        return `
-          <button onclick="selectDialogue(${d.id})" class="w-full text-left p-3 rounded-2xl border transition ${isSelected ? 'bg-indigo-50 border-indigo-300 text-indigo-950' : 'bg-white border-slate-100 hover:bg-slate-50 text-slate-800'}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-indigo-600">#${d.id} · ${escapeHtml(d.focusLabel)}</span>
-              ${isMastered ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✓</span>' : ''}
-            </div>
-            <p class="text-xs sm:text-sm font-bold truncate mt-0.5">${escapeHtml(d.title)}</p>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectDialogue(id) {
-      currentDialogueId = id;
-      renderDialogueList();
-      renderCurrentDialogue();
-    }
-
-    function renderCurrentDialogue() {
-      const dlg = DIALOGUES_DATA.find(d => d.id === currentDialogueId) || DIALOGUES_DATA[0];
-      document.getElementById('dlg-badge-num').textContent = `#${dlg.id}`;
-      document.getElementById('dlg-badge-focus').textContent = dlg.focusLabel;
-      document.getElementById('dlg-badge-vocab').classList.toggle('hidden', !hasUnlearnedVocab(dlg));
-      document.getElementById('dlg-title').textContent = dlg.title;
-      document.getElementById('dlg-context').textContent = dlg.context;
-
-      const linesEl = document.getElementById('dlg-lines');
-      linesEl.innerHTML = dlg.lines.map(line => `
-        <div class="p-3.5 rounded-2xl border border-slate-200/80 ${line.speaker === 'A' ? 'bg-slate-50/70' : 'bg-indigo-50/40'} flex items-start justify-between gap-3">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider ${line.speaker === 'A' ? 'text-slate-500' : 'text-indigo-600'}">Співрозмовник ${line.speaker}</span>
-            <p class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">${escapeHtml(line.en)}</p>
-            ${showDialogueTranslations ? `<p class="text-xs sm:text-sm text-slate-600 mt-0.5">${escapeHtml(line.ua)}</p>` : ''}
-          </div>
-          <button onclick="speakText('${escapeAttr(line.en)}')" class="p-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-600 border border-slate-200/70 shrink-0 transition" title="Озвучити репліку">🔊</button>
-        </div>
-      `).join('');
-
-      const targetLine = dlg.lines[1] || dlg.lines[0];
-      document.getElementById('dlg-practice-ua').textContent = targetLine.ua;
-      document.getElementById('dlg-practice-input').value = '';
-      const fb = document.getElementById('dlg-practice-feedback');
-      fb.classList.add('hidden');
-      fb.dataset.expected = targetLine.en;
-    }
-
-    function toggleDialogueTranslations() {
-      showDialogueTranslations = !showDialogueTranslations;
-      renderCurrentDialogue();
-    }
-
-    function speakFullDialogue() {
-      const dlg = DIALOGUES_DATA.find(d => d.id === currentDialogueId);
-      if (!dlg) return;
-      speakText(dlg.lines.map(l => l.en).join('. '));
-    }
-
-    function checkDialoguePractice() {
-      const fb = document.getElementById('dlg-practice-feedback');
-      const expected = fb.dataset.expected || '';
-      const userVal = document.getElementById('dlg-practice-input').value;
-      if (!userVal.trim()) return;
-
-      const isCorrect = normalizeSentence(userVal) === normalizeSentence(expected);
-      recordAnswerStats(isCorrect);
-      speakText(expected);
-
-      fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
-      fb.classList.add(isCorrect ? 'text-emerald-700' : 'text-rose-700');
-      fb.textContent = isCorrect ? `✅ Правильно: ${expected}` : `❌ Очікувалося: ${expected}`;
-    }
-
-    function stepDialogue(delta) {
-      const list = getFilteredDialogues();
-      if (list.length === 0) return;
-      const idx = list.findIndex(d => d.id === currentDialogueId);
-      const nextIdx = (idx + delta + list.length) % list.length;
-      currentDialogueId = list[nextIdx].id;
-      renderDialogueList();
-      renderCurrentDialogue();
-    }
-
-    function pickRandomDialogue(prioritizeLearning = true) {
-      const list = getFilteredDialogues();
-      if (list.length === 0) return;
-      if (prioritizeLearning) {
-        const learningList = list.filter(d => hasUnlearnedVocab(d));
-        if (learningList.length > 0 && Math.random() < 0.75) {
-          currentDialogueId = learningList[Math.floor(Math.random() * learningList.length)].id;
-          renderDialogueList();
-          renderCurrentDialogue();
-          return;
-        }
-      }
-      currentDialogueId = list[Math.floor(Math.random() * list.length)].id;
-      renderDialogueList();
-      renderCurrentDialogue();
-    }
-
-    function markDialogueMastered(mastered) {
-      if (mastered) {
-        masteredDialogues.add(currentDialogueId);
-        recordAnswerStats(true);
-        showToast('Діалог позначено як засвоєний', '✅');
-        stepDialogue(1);
-      } else {
-        masteredDialogues.delete(currentDialogueId);
-        recordAnswerStats(false);
-        showToast('Діалог залишено для повторення', '🔄');
-        renderDialogueList();
-      }
-    }
-
+    // Запуск при завантаженні
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
