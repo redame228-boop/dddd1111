@@ -14,6 +14,12 @@
       background-color: #f8fafc;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease, filter 0.25s ease;
+    }
+
+    /* Чорно-білий режим */
+    body.bw-mode {
+      filter: grayscale(100%) contrast(1.05);
     }
 
     .perspective-1000 {
@@ -64,9 +70,9 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-emerald-50/30">
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-emerald-50/30 pb-24 sm:pb-8">
 
-  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+  <div id="toast" class="fixed bottom-24 sm:bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     <div id="toast-content" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5">
       <span id="toast-icon">✨</span>
       <span id="toast-text">Повідомлення</span>
@@ -74,7 +80,7 @@
   </div>
 
   <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -87,19 +93,33 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <div class="bg-emerald-50 border border-emerald-200/70 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="Кількість вивчених слів">
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Вибір голосу озвучки -->
+        <div class="flex items-center gap-1 bg-slate-100 border border-slate-200/80 px-2 py-1 rounded-2xl" title="Оберіть голос озвучки">
+          <span class="text-xs">🔊</span>
+          <select id="voice-select" onchange="setSelectedVoice(this.value)" class="bg-transparent text-xs font-semibold text-slate-700 outline-none max-w-[125px] sm:max-w-[165px] cursor-pointer">
+            <option value="">Авто (EN)</option>
+          </select>
+        </div>
+
+        <!-- Перемикач Чорно-білого режиму -->
+        <button onclick="toggleBwMode()" id="bw-toggle-btn" class="px-2.5 py-1.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95" title="Увімкнути або вимкнути чорно-білий режим">
+          <span>🌓</span>
+          <span id="bw-toggle-label">Ч/Б: Вимк</span>
+        </button>
+
+        <div class="bg-emerald-50 border border-emerald-200/70 px-2.5 py-1.5 rounded-2xl flex items-center gap-1.5" title="Кількість вивчених слів">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span class="text-xs text-emerald-800 font-medium hidden sm:inline">Вивчено:</span>
           <span id="stat-learned" class="text-xs sm:text-sm font-bold text-emerald-700">0 / 0</span>
         </div>
 
-        <div class="bg-indigo-50 border border-indigo-200/70 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="Точність відповідей у поточній сесії">
+        <div class="bg-indigo-50 border border-indigo-200/70 px-2.5 py-1.5 rounded-2xl flex items-center gap-1.5" title="Точність відповідей у поточній сесії">
           <span class="text-xs sm:text-sm">🎯</span>
           <span id="stat-accuracy-mini" class="text-xs sm:text-sm font-bold text-indigo-700">0%</span>
         </div>
 
-        <div class="bg-amber-50 border border-amber-200/70 px-3 py-1.5 rounded-2xl flex items-center gap-1" title="Серія правильних відповідей поспіль">
+        <div class="bg-amber-50 border border-amber-200/70 px-2.5 py-1.5 rounded-2xl flex items-center gap-1" title="Серія правильних відповідей поспіль">
           <span class="text-xs sm:text-sm">🔥</span>
           <span id="stat-streak" class="text-xs sm:text-sm font-bold text-amber-700">0</span>
         </div>
@@ -111,37 +131,37 @@
     </div>
   </header>
 
-  <nav class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-5 pb-2">
-    <div class="grid grid-cols-3 sm:grid-cols-7 gap-2 bg-slate-200/60 p-1.5 rounded-2xl">
-      <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
+  <nav class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-4 pb-2">
+    <div class="flex sm:grid sm:grid-cols-7 gap-1.5 bg-slate-200/60 p-1.5 rounded-2xl overflow-x-auto">
+      <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn shrink-0 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
         <span>🃏</span> Картки
       </button>
-      <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+      <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn shrink-0 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
         <span>🎯</span> Тест
       </button>
-      <button onclick="switchTab('spelling')" id="tab-spelling" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+      <button onclick="switchTab('spelling')" id="tab-spelling" class="tab-btn shrink-0 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
         <span>✍️</span> Правопис
       </button>
-      <button onclick="switchTab('sentences')" id="tab-sentences" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+      <button onclick="switchTab('sentences')" id="tab-sentences" class="tab-btn shrink-0 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
         <span>🧩</span> Речення
       </button>
-      <button onclick="switchTab('dialogues')" id="tab-dialogues" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+      <button onclick="switchTab('dialogues')" id="tab-dialogues" class="tab-btn shrink-0 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
         <span>💬</span> Діалоги
       </button>
-      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn shrink-0 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
         <span>📊</span> Статистика
       </button>
-      <button onclick="switchTab('dictionary')" id="tab-dictionary" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+      <button onclick="switchTab('dictionary')" id="tab-dictionary" class="tab-btn shrink-0 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
         <span>📚</span> Словник
       </button>
     </div>
   </nav>
 
-  <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-4 flex flex-col">
+  <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-3 flex flex-col">
 
     <!-- 1. КАРТКИ -->
     <section id="view-flashcards" class="view-section flex-1 flex flex-col items-center justify-center max-w-xl mx-auto w-full animate-fade-in">
-      <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200/80 shadow-xs text-xs">
           <button onclick="setCardFilter('unlearned')" id="fc-filter-unlearned" class="px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition">На вивченні</button>
           <button onclick="setCardFilter('hard')" id="fc-filter-hard" class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 transition">Складні 🔥</button>
@@ -158,36 +178,36 @@
         </div>
       </div>
 
-      <div id="flashcard-wrapper" class="w-full h-72 sm:h-80 perspective-1000 cursor-pointer select-none" onclick="flipCard()">
+      <div id="flashcard-wrapper" class="w-full h-64 sm:h-80 perspective-1000 cursor-pointer select-none" onclick="flipCard()">
         <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
-          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8 flex flex-col items-center justify-between">
+          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-5 sm:p-8 flex flex-col items-center justify-between">
             <div class="w-full flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span id="fc-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">На повторенні</span>
                 <span id="fc-weight-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">Потребує уваги</span>
               </div>
-              <button onclick="event.stopPropagation(); speakCurrentCard()" class="p-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition active:scale-90" title="Прослухати вимову">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <button onclick="event.stopPropagation(); speakCurrentCard()" class="p-2.5 sm:p-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition active:scale-90" title="Прослухати вимову">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                 </svg>
               </button>
             </div>
 
             <div class="text-center my-auto px-2">
-              <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-2">Англійська</p>
+              <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1.5">Англійська</p>
               <h2 id="fc-en-word" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight break-words">His</h2>
             </div>
 
             <div class="text-xs text-slate-400 flex items-center gap-1.5">
-              <span>Натисни на картку або <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-600 font-sans">Пробіл</kbd>, щоб побачити переклад</span>
+              <span>Натисни на картку, щоб побачити переклад</span>
             </div>
           </div>
 
-          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-3xl shadow-xl shadow-indigo-200 p-6 sm:p-8 flex flex-col items-center justify-between">
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-3xl shadow-xl shadow-indigo-200 p-5 sm:p-8 flex flex-col items-center justify-between">
             <div class="w-full flex items-center justify-between">
               <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/20 text-white">Переклад</span>
-              <button onclick="event.stopPropagation(); speakCurrentCard()" class="p-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white transition active:scale-90" title="Прослухати ще раз">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <button onclick="event.stopPropagation(); speakCurrentCard()" class="p-2.5 sm:p-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white transition active:scale-90" title="Прослухати ще раз">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                 </svg>
               </button>
@@ -214,22 +234,21 @@
         </button>
       </div>
 
-      <div id="fc-controls" class="w-full mt-5 flex flex-col gap-3">
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="markCard(false)" class="py-3.5 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition active:scale-95">
-            <span>🔄</span> Не знаю (повторити)
+      <div id="fc-controls" class="w-full mt-4 flex flex-col gap-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="markCard(false)" class="py-3 px-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold text-xs sm:text-base flex items-center justify-center gap-1.5 transition active:scale-95">
+            <span>🔄</span> Не знаю
           </button>
-          <button onclick="markCard(true)" class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition active:scale-95">
+          <button onclick="markCard(true)" class="py-3 px-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-200 font-bold text-xs sm:text-base flex items-center justify-center gap-1.5 transition active:scale-95">
             <span>✅</span> Знаю слово
           </button>
         </div>
 
-        <div class="flex items-center justify-between pt-1">
-          <button onclick="prevCard()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-white hover:shadow-xs transition flex items-center gap-1.5">
+        <div class="flex items-center justify-between pt-0.5">
+          <button onclick="prevCard()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-white hover:shadow-xs transition flex items-center gap-1.5">
             <span>←</span> Попередня
           </button>
-          <span class="text-xs text-slate-400 hidden sm:inline">Клавіші: ← / → для навігації</span>
-          <button onclick="nextCard()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-white hover:shadow-xs transition flex items-center gap-1.5">
+          <button onclick="nextCard()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-white hover:shadow-xs transition flex items-center gap-1.5">
             Наступна <span>→</span>
           </button>
         </div>
@@ -237,8 +256,8 @@
     </section>
 
     <!-- 2. ТЕСТ -->
-    <section id="view-quiz" class="view-section hidden flex-1 flex flex-col items-center justify-center max-w-xl mx-auto w-full animate-fade-in">
-      <div class="w-full flex items-center justify-between mb-4 bg-white p-2 rounded-2xl border border-slate-200/80 shadow-xs">
+    <section id="view-quiz" class="view-section hidden flex-1 flex flex-col items-center justify-start sm:justify-center max-w-xl mx-auto w-full animate-fade-in">
+      <div class="w-full flex items-center justify-between mb-3 bg-white p-2 rounded-2xl border border-slate-200/80 shadow-xs">
         <span class="text-xs font-semibold text-slate-500 pl-2">Напрямок перекладу:</span>
         <div class="flex gap-1 bg-slate-100 p-1 rounded-xl">
           <button onclick="setQuizDirection('en-ua')" id="quiz-dir-en-ua" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">EN → UA</button>
@@ -246,7 +265,7 @@
         </div>
       </div>
 
-      <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8">
+      <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-5 sm:p-8">
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-2">
             <span id="quiz-prompt-label" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Обери правильний переклад</span>
@@ -259,12 +278,12 @@
           </button>
         </div>
 
-        <h2 id="quiz-question" class="text-2xl sm:text-4xl font-extrabold text-slate-900 my-5 text-center break-words">Flashlight</h2>
+        <h2 id="quiz-question" class="text-2xl sm:text-4xl font-extrabold text-slate-900 my-4 text-center break-words">Flashlight</h2>
 
-        <div id="quiz-options" class="grid grid-cols-1 gap-3 mt-6"></div>
+        <div id="quiz-options" class="grid grid-cols-1 gap-2.5 mt-4"></div>
 
-        <div id="quiz-next-wrap" class="mt-6 hidden">
-          <button onclick="generateQuizQuestion()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+        <div id="quiz-next-wrap" class="mt-5 hidden">
+          <button onclick="generateQuizQuestion()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base rounded-2xl shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
             Наступне питання <span>→</span>
           </button>
         </div>
@@ -272,8 +291,8 @@
     </section>
 
     <!-- 3. ПРАВОПИС -->
-    <section id="view-spelling" class="view-section hidden flex-1 flex flex-col items-center justify-center max-w-xl mx-auto w-full animate-fade-in">
-      <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8">
+    <section id="view-spelling" class="view-section hidden flex-1 flex flex-col items-center justify-start sm:justify-center max-w-xl mx-auto w-full animate-fade-in">
+      <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-5 sm:p-8">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Напиши англійською</span>
@@ -284,7 +303,7 @@
           </button>
         </div>
 
-        <div class="text-center my-6">
+        <div class="text-center my-5">
           <h2 id="spell-ua-word" class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-snug">Армійські черевики (берці)</h2>
           <p id="spell-hint-text" class="text-sm font-mono font-bold text-indigo-600 mt-3 tracking-widest min-h-[20px]"></p>
         </div>
@@ -298,7 +317,7 @@
               autocapitalize="none"
               spellcheck="false"
               placeholder="Введи слово англійською..."
-              class="w-full px-5 py-4 text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition"
+              class="w-full px-5 py-3.5 text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition"
             />
           </div>
 
@@ -312,7 +331,7 @@
             </div>
           </div>
 
-          <div class="flex gap-3 pt-1">
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
             <button type="button" onclick="skipSpellingWord()" id="spell-skip-btn" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
               Не знаю / Пропустити
             </button>
@@ -324,13 +343,13 @@
       </div>
     </section>
 
-    <!-- 4. РЕЧЕННЯ -->
-    <section id="view-sentences" class="view-section hidden flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full animate-fade-in">
-      <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8">
+    <!-- 4. РЕЧЕННЯ (КОНСТРУКТОР ЗІ СЛІВ + ВВІД) -->
+    <section id="view-sentences" class="view-section hidden flex-1 flex flex-col items-center justify-start sm:justify-center max-w-2xl mx-auto w-full animate-fade-in">
+      <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-5 sm:p-8">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
             <span id="sent-counter" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Речення 1 / 60</span>
-            <span id="sent-source-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Базове речення</span>
+            <span id="sent-source-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">№1 з 50</span>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="giveSentenceHint()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/70 transition flex items-center gap-1">
@@ -342,10 +361,10 @@
           </div>
         </div>
 
-        <div class="text-center my-5">
-          <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1.5">Переклади або склади речення</p>
+        <div class="text-center my-4">
+          <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1.5">Склади речення з слів нижче</p>
           <h2 id="sent-ua-prompt" class="text-xl sm:text-3xl font-extrabold text-slate-900 leading-snug">Як тебе звати?</h2>
-          <p id="sent-hint-text" class="text-sm font-medium text-indigo-600 mt-2.5 min-h-[20px]"></p>
+          <p id="sent-hint-text" class="text-sm font-medium text-indigo-600 mt-2 min-h-[20px]"></p>
         </div>
 
         <form onsubmit="event.preventDefault(); checkSentenceAnswer();" class="space-y-4">
@@ -355,13 +374,13 @@
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
-            placeholder="Напиши речення англійською або натисни на слова нижче..."
-            class="w-full px-5 py-4 text-base sm:text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition"
+            placeholder="Клікай по словах нижче або введи речення..."
+            class="w-full px-5 py-3.5 text-base sm:text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition"
           />
 
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-400">Швидкий конструктор (клікай по словах):</span>
+              <span class="text-xs font-semibold text-slate-400">Конструктор слів (натискай у потрібному порядку):</span>
               <button type="button" onclick="clearSentenceBuilder()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">
                 Очистити поле
               </button>
@@ -374,7 +393,7 @@
             <p id="sent-feedback-answer" class="text-base sm:text-lg font-extrabold mt-1"></p>
           </div>
 
-          <div class="flex gap-3 pt-1">
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
             <button type="button" onclick="nextSentenceQuestion(true)" id="sent-skip-btn" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
               Пропустити
             </button>
@@ -386,104 +405,80 @@
       </div>
     </section>
 
-    <!-- 5. ДІАЛОГИ (72 СЦЕНАРІЇ) -->
-    <section id="view-dialogues" class="view-section hidden flex-1 flex flex-col w-full animate-fade-in">
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5 mb-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-3">
+    <!-- 5. ДІАЛОГИ: КОНСТРУКТОР ВІДПОВІДІ НА ЗАПИТАННЯ -->
+    <section id="view-dialogues" class="view-section hidden flex-1 flex flex-col items-center justify-start sm:justify-center max-w-2xl mx-auto w-full animate-fade-in">
+      <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-5 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="dlg-q-counter" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Питання 1 / 40</span>
+            <span id="dlg-q-topic" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Ти / Ви</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="giveDialogueAnswerHint()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/70 transition flex items-center gap-1">
+              <span>💡</span> Підказка
+            </button>
+            <button type="button" onclick="speakDialogueQuestion()" class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition active:scale-90" title="Озвучити запитання">
+              🔊
+            </button>
+          </div>
+        </div>
+
+        <!-- Фільтри тем діалогових запитань -->
+        <div class="flex flex-wrap gap-1.5 mb-4">
+          <button type="button" onclick="setDialogueTopic('all')" id="dlg-top-all" class="dlg-top-btn px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">Усі</button>
+          <button type="button" onclick="setDialogueTopic('ty-vy')" id="dlg-top-ty-vy" class="dlg-top-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Ти / Ви</button>
+          <button type="button" onclick="setDialogueTopic('my-vony')" id="dlg-top-my-vony" class="dlg-top-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Ми / Вони</button>
+          <button type="button" onclick="setDialogueTopic('this-that')" id="dlg-top-this-that" class="dlg-top-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Цей / Це / Ці / Ті</button>
+          <button type="button" onclick="setDialogueTopic('everyday')" id="dlg-top-everyday" class="dlg-top-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Побут і поїздки</button>
+        </div>
+
+        <!-- Картка запитання -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-5 text-center mb-4">
+          <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Тобі ставлять запитання:</p>
+          <h2 id="dlg-q-en" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Where are you from?</h2>
+          <p id="dlg-q-ua" class="text-sm font-medium text-slate-500 mt-1">Звідки ти родом?</p>
+          <p class="text-xs font-semibold text-indigo-700 mt-2">👉 Дай відповідь: <span id="dlg-q-goal" class="underline">Я з України.</span></p>
+          <p id="dlg-q-hint" class="text-xs font-semibold text-amber-700 mt-1.5 min-h-[18px]"></p>
+        </div>
+
+        <form onsubmit="event.preventDefault(); checkDialogueReply();" class="space-y-4">
+          <input
+            type="text"
+            id="dlg-reply-input"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Збери відповідь з слів нижче або введи вручну..."
+            class="w-full px-5 py-3.5 text-base sm:text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition"
+          />
+
           <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">💬 Діалоги (<span id="dlg-total-count">72</span>)</h2>
-            <p class="text-xs text-slate-500">Тренування форм <b>ти, ви, ми, вони, цей, це, ці, ті</b> та слів на вивченні</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="toggleDialogueTranslations()" id="dlg-toggle-ua-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-              👁️ Показати/сховати переклад
-            </button>
-            <button onclick="pickRandomDialogue(true)" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
-              🎯 Випадковий (пріоритет слів на вивченні)
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-1.5" id="dlg-filter-bar">
-          <button onclick="setDialogueFilter('all')" id="dlg-f-all" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">Усі (72)</button>
-          <button onclick="setDialogueFilter('learning')" id="dlg-f-learning" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Слова на вивченні 🔥</button>
-          <button onclick="setDialogueFilter('ty-vy')" id="dlg-f-ty-vy" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Ти / Ви</button>
-          <button onclick="setDialogueFilter('my-vony')" id="dlg-f-my-vony" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Ми / Вони</button>
-          <button onclick="setDialogueFilter('this-that-these-those')" id="dlg-f-this-that-these-those" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Цей / Це / Ці / Ті</button>
-          <button onclick="setDialogueFilter('everyday')" id="dlg-f-everyday" class="dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Побут / Магазин / Місто</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pb-6">
-        <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 p-3 shadow-xs">
-          <div class="flex items-center justify-between px-2 py-1.5 mb-1">
-            <span id="dlg-list-count" class="text-xs font-bold text-slate-500">Показано: 72</span>
-            <span class="text-[11px] text-slate-400">Обери сценарій</span>
-          </div>
-          <div id="dlg-list" class="space-y-1.5 max-h-[520px] overflow-y-auto pr-1"></div>
-        </div>
-
-        <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
-          <div>
-            <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-slate-100">
-              <div>
-                <div class="flex flex-wrap items-center gap-2 mb-1">
-                  <span id="dlg-badge-num" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">#1</span>
-                  <span id="dlg-badge-focus" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Форма: Ти</span>
-                  <span id="dlg-badge-vocab" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Слова на вивченні</span>
-                </div>
-                <h3 id="dlg-title" class="text-xl font-extrabold text-slate-900">Знайомство та звідки ти</h3>
-                <p id="dlg-context" class="text-xs text-slate-500 mt-0.5">Двоє людей знайомляться на вулиці</p>
-              </div>
-
-              <button onclick="speakFullDialogue()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
-                <span>🔊</span> Озвучити весь діалог
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-400">Конструктор відповіді (натискай по словах):</span>
+              <button type="button" onclick="clearDialogueBuilder()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">
+                Очистити поле
               </button>
             </div>
-
-            <div id="dlg-lines" class="space-y-3 my-5"></div>
-
-            <div class="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 mt-4">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">✍️ Міні-перевірка фрази з діалогу</span>
-                <span id="dlg-practice-hint" class="text-xs text-slate-400">Переклади виділену репліку англійською</span>
-              </div>
-              <p id="dlg-practice-ua" class="text-sm sm:text-base font-bold text-slate-900 mb-2.5"></p>
-              <form onsubmit="event.preventDefault(); checkDialoguePractice();" class="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  id="dlg-practice-input"
-                  autocomplete="off"
-                  autocapitalize="off"
-                  spellcheck="false"
-                  placeholder="Введи англійську фразу..."
-                  class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm font-semibold bg-white"
-                />
-                <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-                  Перевірити
-                </button>
-              </form>
-              <p id="dlg-practice-feedback" class="hidden text-xs font-bold mt-2"></p>
-            </div>
+            <div id="dlg-word-bank" class="flex flex-wrap gap-2 justify-center"></div>
           </div>
 
-          <div class="flex items-center justify-between pt-4 mt-5 border-t border-slate-100">
-            <button onclick="stepDialogue(-1)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-              ← Попередній діалог
-            </button>
-            <div class="flex items-center gap-2">
-              <button onclick="markDialogueMastered(false)" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
-                Повторити ще
-              </button>
-              <button onclick="markDialogueMastered(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                ✓ Засвоїв діалог
-              </button>
-            </div>
-            <button onclick="stepDialogue(1)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-              Наступний діалог →
+          <div id="dlg-reply-feedback" class="hidden p-4 rounded-2xl text-center border">
+            <p id="dlg-reply-title" class="font-bold text-base"></p>
+            <p id="dlg-reply-answer" class="text-base sm:text-lg font-extrabold mt-1"></p>
+            <button type="button" onclick="speakDialogueExpectedAnswer()" class="mt-2 px-3 py-1 rounded-xl bg-white/80 hover:bg-white text-xs font-bold text-slate-700 transition">
+              🔊 Послухати відповідь
             </button>
           </div>
-        </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button type="button" onclick="nextDialogueQuestion(true)" id="dlg-skip-btn" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+              Пропустити
+            </button>
+            <button type="submit" id="dlg-submit-btn" class="flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition">
+              Перевірити відповідь
+            </button>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -848,9 +843,14 @@
 
     const STORAGE_KEY = 'wordmaster_ua_words_v1';
     const STATS_KEY = 'wordmaster_ua_stats_v2';
+    const PREFS_KEY = 'wordmaster_ua_prefs_v1';
 
     let words = [];
     let currentTab = 'flashcards';
+
+    let bwMode = false;
+    let selectedVoiceName = '';
+    let availableVoices = [];
 
     let globalStats = {
       streak: 0,
@@ -879,6 +879,79 @@
     let spellAnswered = false;
 
     let dictFilter = 'all';
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (raw) {
+          const prefs = JSON.parse(raw);
+          bwMode = Boolean(prefs.bwMode);
+          selectedVoiceName = prefs.selectedVoiceName || '';
+        }
+      } catch (e) {}
+      applyBwModeUI();
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({ bwMode, selectedVoiceName }));
+      } catch (e) {}
+    }
+
+    function applyBwModeUI() {
+      document.body.classList.toggle('bw-mode', bwMode);
+      const label = document.getElementById('bw-toggle-label');
+      const btn = document.getElementById('bw-toggle-btn');
+      if (label) label.textContent = bwMode ? 'Ч/Б: Увімк' : 'Ч/Б: Вимк';
+      if (btn) {
+        btn.className = bwMode
+          ? 'px-2.5 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95'
+          : 'px-2.5 py-1.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95';
+      }
+    }
+
+    function toggleBwMode() {
+      bwMode = !bwMode;
+      applyBwModeUI();
+      savePrefs();
+      showToast(bwMode ? 'Увімкнено чорно-білий режим' : 'Увімкнено кольоровий режим', '🌓');
+    }
+
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+
+      availableVoices = voices;
+      const selectEl = document.getElementById('voice-select');
+      if (!selectEl) return;
+
+      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      const listToShow = enVoices.length > 0 ? enVoices : voices;
+
+      selectEl.innerHTML = '<option value="">Авто (EN)</option>';
+      listToShow.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        const cleanName = v.name.replace(/Microsoft |Google |Apple /g, '').trim();
+        opt.textContent = `${cleanName} (${v.lang})`;
+        if (selectedVoiceName && v.name === selectedVoiceName) {
+          opt.selected = true;
+        }
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function setSelectedVoice(name) {
+      selectedVoiceName = name || '';
+      savePrefs();
+      if (selectedVoiceName) {
+        showToast(`Голос озвучки: ${selectedVoiceName}`, '🔊');
+        speakText('Hello! Ready to practice.');
+      } else {
+        showToast('Автоматичний голос озвучки', '🔊');
+      }
+    }
 
     function normalizeWordRecord(w, idx) {
       return {
@@ -950,6 +1023,7 @@
     }
 
     function initApp() {
+      loadPrefs();
       try {
         const savedWords = localStorage.getItem(STORAGE_KEY);
         if (savedWords) {
@@ -968,14 +1042,19 @@
         words = createDefaultWords();
       }
 
+      if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
       updateStatsUI();
       rebuildFlashcardDeck();
       generateQuizQuestion();
       generateSpellingQuestion();
       buildSentencePool();
       generateSentenceQuestion();
-      renderDialogueList();
-      renderCurrentDialogue();
+      buildDialogueQuestionPool();
+      generateDialogueQuestion();
       renderDictionary();
 
       setInterval(() => {
@@ -1099,9 +1178,13 @@
     }
 
     function speakText(text) {
-      if (!('speechSynthesis' in window)) return;
+      if (!('speechSynthesis' in window) || !text) return;
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
+      if (selectedVoiceName) {
+        const chosen = availableVoices.find(v => v.name === selectedVoiceName);
+        if (chosen) utterance.voice = chosen;
+      }
       utterance.lang = 'en-US';
       utterance.rate = 0.92;
       window.speechSynthesis.speak(utterance);
@@ -1116,6 +1199,7 @@
       const activeBtn = document.getElementById(`tab-${tabName}`);
       activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
       activeBtn.classList.remove('text-slate-600');
+      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
       document.getElementById(`view-${tabName}`).classList.remove('hidden');
@@ -1129,8 +1213,8 @@
         if (!currentSentence) generateSentenceQuestion();
         setTimeout(() => document.getElementById('sent-input').focus(), 100);
       } else if (tabName === 'dialogues') {
-        renderDialogueList();
-        renderCurrentDialogue();
+        if (!currentDialogueQuestion) generateDialogueQuestion();
+        setTimeout(() => document.getElementById('dlg-reply-input').focus(), 100);
       } else if (tabName === 'stats') updateStatsUI();
       else if (tabName === 'dictionary') renderDictionary();
     }
@@ -1308,10 +1392,10 @@
       optionsContainer.innerHTML = '';
       options.forEach((opt, index) => {
         const btn = document.createElement('button');
-        btn.className = 'quiz-opt-btn w-full text-left px-5 py-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 font-semibold text-slate-800 transition flex items-center justify-between gap-3';
+        btn.className = 'quiz-opt-btn w-full text-left px-4 py-3 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 font-semibold text-slate-800 transition flex items-center justify-between gap-3';
         btn.dataset.wordId = opt.id;
         const displayText = quizDirection === 'en-ua' ? opt.ua : opt.en;
-        btn.innerHTML = `<span class="flex items-center gap-3"><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center">${index + 1}</span><span>${escapeHtml(displayText)}</span></span><span class="status-icon text-lg"></span>`;
+        btn.innerHTML = `<span class="flex items-center gap-3"><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">${index + 1}</span><span>${escapeHtml(displayText)}</span></span><span class="status-icon text-lg shrink-0"></span>`;
         btn.onclick = () => handleQuizAnswer(opt.id);
         optionsContainer.appendChild(btn);
       });
@@ -1339,7 +1423,9 @@
           btn.classList.add('opacity-50');
         }
       });
-      document.getElementById('quiz-next-wrap').classList.remove('hidden');
+      const nextWrap = document.getElementById('quiz-next-wrap');
+      nextWrap.classList.remove('hidden');
+      setTimeout(() => nextWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
     }
 
     function speakQuizWord() {
@@ -1364,7 +1450,7 @@
       const input = document.getElementById('spell-input');
       input.value = '';
       input.disabled = false;
-      input.className = 'w-full px-5 py-4 text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition';
+      input.className = 'w-full px-5 py-3.5 text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition';
       document.getElementById('spell-feedback').classList.add('hidden');
       document.getElementById('spell-skip-btn').classList.remove('hidden');
       document.getElementById('spell-submit-btn').textContent = 'Перевірити';
@@ -1546,10 +1632,11 @@
     }
 
     function processBulkImport() {
-      const lines = document.getElementById('bulk-textarea').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = document.getElementById('bulk-textarea').value.split(/?
+/).map(l => l.trim()).filter(Boolean);
       let added = 0;
       lines.forEach(line => {
-        const match = line.match(/^(.+?)\s*(?:[-—–=]|\t)\s*(.+)$/);
+        const match = line.match(/^(.+?)\s*(?:[-—–=]|	)\s*(.+)$/);
         if (match) {
           const en = match[1].trim();
           const ua = match[2].trim();
@@ -1616,7 +1703,7 @@
     }
 
     function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return String(str).replace(/'/g, "\'").replace(/"/g, '&quot;');
     }
 
     // РЕЧЕННЯ (50 ЗАПИТАНИХ + 10 ЗІ СЛОВНИКА)
@@ -1719,7 +1806,7 @@
       const input = document.getElementById('sent-input');
       input.value = '';
       input.disabled = false;
-      input.className = 'w-full px-5 py-4 text-base sm:text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition';
+      input.className = 'w-full px-5 py-3.5 text-base sm:text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition';
 
       document.getElementById('sent-feedback').classList.add('hidden');
       document.getElementById('sent-skip-btn').classList.remove('hidden');
@@ -1806,245 +1893,183 @@
       if (currentSentence) speakText(currentSentence.en);
     }
 
-    // ДІАЛОГИ (72 СЦЕНАРІЇ)
-    const DIALOGUES_DATA = [
-      { id: 1, title: "Знайомство: як тебе звати і звідки ти", category: "ty-vy", focusLabel: "Форма: Ти", context: "Перша розмова під час знайомства", vocabWords: ["What", "Where", "From"], lines: [
-        { speaker: "A", en: "Hi! What is your name?", ua: "Привіт! Як тебе звати?" },
-        { speaker: "B", en: "My name is Andrii. Where are you from?", ua: "Мене звати Андрій. Звідки ти родом?" },
-        { speaker: "A", en: "I am from Ukraine. Where do you live now?", ua: "Я з України. Де ти зараз живеш?" },
-        { speaker: "B", en: "I live in Lviv.", ua: "Я живу у Львові." }
-      ]},
-      { id: 2, title: "Ввічливе звертання «Ви»", category: "ty-vy", focusLabel: "Форма: Ви", context: "Розмова з новою людиною або колегою", vocabWords: ["Speak", "Understand", "Repeat"], lines: [
-        { speaker: "A", en: "Excuse me, do you speak English?", ua: "Вибачте, ви розмовляєте англійською?" },
-        { speaker: "B", en: "A little. Please, repeat it slowly.", ua: "Трохи. Будь ласка, повторіть це повільно." },
-        { speaker: "A", en: "Can you help me find the station?", ua: "Чи можете ви допомогти мені знайти станцію?" },
-        { speaker: "B", en: "Yes, of course.", ua: "Так, звісно." }
-      ]},
-      { id: 3, title: "Плани команди «Ми»", category: "my-vony", focusLabel: "Форма: Ми", context: "Двоє обговорюють спільні дії", vocabWords: ["Team", "Going", "Duty", "Now"], lines: [
-        { speaker: "A", en: "Where are we now?", ua: "Де ми зараз?" },
-        { speaker: "B", en: "We are in the city, not far from the duty point.", ua: "Ми в місті, недалеко від чергування." },
-        { speaker: "A", en: "Are we going home now?", ua: "Ми йдемо додому зараз?" },
-        { speaker: "B", en: "Yes, let's go.", ua: "Так, ходімо." }
-      ]},
-      { id: 4, title: "Про інших: «Вони»", category: "my-vony", focusLabel: "Форма: Вони", context: "Розмова про групу людей або друзів", vocabWords: ["Understand", "Know", "Dinner"], lines: [
-        { speaker: "A", en: "Where are they going?", ua: "Куди вони йдуть?" },
-        { speaker: "B", en: "They are at home, cooking dinner.", ua: "Вони вдома, готують вечерю." },
-        { speaker: "A", en: "Do they understand English?", ua: "Вони розуміють англійську?" },
-        { speaker: "B", en: "No, they don't understand English yet.", ua: "Ні, вони ще не розуміють англійську." }
-      ]},
-      { id: 5, title: "Цей і ті: речі в магазині", category: "this-that-these-those", focusLabel: "Цей / Ці / Ті", context: "Покупець обирає канцелярію та речі", vocabWords: ["Pen", "Bag", "Need"], lines: [
-        { speaker: "A", en: "Can I have these pencils?", ua: "Чи можу я взяти ці олівці?" },
-        { speaker: "B", en: "Sure. How much are these pens?", ua: "Звісно. Скільки коштують ці ручки?" },
-        { speaker: "A", en: "And I need a new notebook and that bag.", ua: "І мені потрібен новий зошит та та сумка." },
-        { speaker: "B", en: "Everything is okay, here you go.", ua: "Усе добре, ось тримай." }
-      ]},
-      { id: 6, title: "Це / Цей / Той: речі поруч і здалеку", category: "this-that-these-those", focusLabel: "Це / Той / Ці", context: "Уточнення, про який предмет ідеться", vocabWords: ["Bag", "Laptop", "Table"], lines: [
-        { speaker: "A", en: "Is this your bag?", ua: "Це твоя сумка?" },
-        { speaker: "B", en: "No, this is my laptop. That bag is yours.", ua: "Ні, це мій ноутбук. Та сумка твоя." },
-        { speaker: "A", en: "Are those your keys on the table?", ua: "То твої ключі на столі?" },
-        { speaker: "B", en: "Yes, those are my keys.", ua: "Так, ті ключі мої." }
-      ]},
-      { id: 7, title: "Стан і самопочуття: ти і ми", category: "everyday", focusLabel: "Побут і стан", context: "Після довгого дня в дорозі", vocabWords: ["Hungry", "Thirsty", "Water", "Today"], lines: [
-        { speaker: "A", en: "Are you tired today?", ua: "Ти втомлений сьогодні?" },
-        { speaker: "B", en: "Yes, I am hungry and thirsty.", ua: "Так, я голодний і хочу пити." },
-        { speaker: "A", en: "We need some water and food.", ua: "Нам потрібна вода та їжа." },
-        { speaker: "B", en: "Let's stop here.", ua: "Зупинімось тут." }
-      ]},
-      { id: 8, title: "Він і вона: хто чим зайнятий", category: "my-vony", focusLabel: "Він / Вона", context: "Розмова про рідних і знайомих", vocabWords: ["Dinner", "Brother", "Understand"], lines: [
-        { speaker: "A", en: "Is he your brother?", ua: "Він твій брат?" },
-        { speaker: "B", en: "Yes, he is at work now.", ua: "Так, він зараз на роботі." },
-        { speaker: "A", en: "And where is she?", ua: "А де вона?" },
-        { speaker: "B", en: "She is in the kitchen, drinking coffee.", ua: "Вона на кухні, п'є каву." }
-      ]}
+    // ДІАЛОГИ: ЗАПИТАННЯ -> ВІДПОВІДЬ З КОНСТРУКТОРА
+    const DIALOGUE_QA_ITEMS = [
+      { topic: "ty-vy", topicLabel: "Ти / Ви", qEn: "Where are you from?", qUa: "Звідки ти родом?", goalUa: "Я з України.", ansEn: "I am from Ukraine.", extra: ["i'm from ukraine"], hint: "Почни з: I am from..." },
+      { topic: "ty-vy", topicLabel: "Ти / Ви", qEn: "What is your name?", qUa: "Як тебе звати?", goalUa: "Мене звати Андрій.", ansEn: "My name is Andrii.", extra: ["my name's andrii", "i am andrii", "i'm andrii"], hint: "Почни з: My name is..." },
+      { topic: "ty-vy", topicLabel: "Ти / Ви", qEn: "Do you speak English?", qUa: "Ти розмовляєш англійською?", goalUa: "Так, трохи.", ansEn: "Yes, a little.", extra: ["yes a little", "yes i do"], hint: "Використай: Yes, a little." },
+      { topic: "ty-vy", topicLabel: "Ти / Ви", qEn: "Can you help me?", qUa: "Ти можеш мені допомогти?", goalUa: "Так, звісно.", ansEn: "Yes, of course.", extra: ["yes of course", "yes i can"], hint: "Використай: Yes, of course." },
+      { topic: "ty-vy", topicLabel: "Ти / Ви", qEn: "Where do you live?", qUa: "Де ти живеш?", goalUa: "Я живу у Львові.", ansEn: "I live in Lviv.", extra: ["i live in lviv"], hint: "Почни з: I live in..." },
+      { topic: "ty-vy", topicLabel: "Ти / Ви", qEn: "Are you tired today?", qUa: "Ти втомлений сьогодні?", goalUa: "Так, я голодний і втомлений.", ansEn: "Yes, I am hungry and tired.", extra: ["yes i'm hungry and tired", "yes i am tired"], hint: "Почни з: Yes, I am..." },
+      { topic: "ty-vy", topicLabel: "Ти / Ви", qEn: "Do you have a pen?", qUa: "У тебе є ручка?", goalUa: "Так, ось ручка.", ansEn: "Yes, here is a pen.", extra: ["yes here's a pen", "yes i have a pen"], hint: "Використай: here is a pen" },
+      { topic: "ty-vy", topicLabel: "Ти / Ви", qEn: "What are you doing now?", qUa: "Що ти зараз робиш?", goalUa: "Я читаю урок.", ansEn: "I am reading a lesson.", extra: ["i'm reading a lesson"], hint: "Почни з: I am reading..." },
+      { topic: "ty-vy", topicLabel: "Ти / Ви", qEn: "Are you from Ukraine?", qUa: "Ви з України?", goalUa: "Так, я з України.", ansEn: "Yes, I am from Ukraine.", extra: ["yes i'm from ukraine", "yes"], hint: "Використай: from Ukraine" },
+      { topic: "ty-vy", topicLabel: "Ти / Ви", qEn: "Do you want some tea?", qUa: "Ти хочеш чаю?", goalUa: "Так, будь ласка.", ansEn: "Yes, please.", extra: ["yes please", "yes i do"], hint: "Використай: Yes, please." },
+
+      { topic: "my-vony", topicLabel: "Ми / Вони", qEn: "Where are we now?", qUa: "Де ми зараз?", goalUa: "Ми в місті.", ansEn: "We are in the city.", extra: ["we're in the city"], hint: "Почни з: We are in..." },
+      { topic: "my-vony", topicLabel: "Ми / Вони", qEn: "Where are they going?", qUa: "Куди вони йдуть?", goalUa: "Вони йдуть додому.", ansEn: "They are going home.", extra: ["they're going home"], hint: "Почни з: They are going..." },
+      { topic: "my-vony", topicLabel: "Ми / Вони", qEn: "Are they at home?", qUa: "Вони вдома?", goalUa: "Так, вони вдома.", ansEn: "Yes, they are at home.", extra: ["yes they're at home", "yes they are"], hint: "Використай: they are at home" },
+      { topic: "my-vony", topicLabel: "Ми / Вони", qEn: "Do they understand English?", qUa: "Вони розуміють англійську?", goalUa: "Ні, вони не розуміють англійську.", ansEn: "No, they don't understand English.", extra: ["no they do not understand english"], hint: "Використай: don't understand English" },
+      { topic: "my-vony", topicLabel: "Ми / Вони", qEn: "Do we have a lesson today?", qUa: "У нас сьогодні є урок?", goalUa: "Так, у нас є урок у понеділок.", ansEn: "Yes, we have a lesson.", extra: ["yes we have a lesson"], hint: "Почни з: Yes, we have..." },
+      { topic: "my-vony", topicLabel: "Ми / Вони", qEn: "What do we need now?", qUa: "Що нам зараз потрібно?", goalUa: "Нам потрібна вода.", ansEn: "We need some water.", extra: ["we need water"], hint: "Почни з: We need..." },
+      { topic: "my-vony", topicLabel: "Ми / Вони", qEn: "What are they doing?", qUa: "Що вони роблять?", goalUa: "Вони дивляться телевізор.", ansEn: "They are watching TV.", extra: ["they're watching tv"], hint: "Почни з: They are watching..." },
+      { topic: "my-vony", topicLabel: "Ми / Вони", qEn: "Are we late?", qUa: "Ми запізнюємось?", goalUa: "Ні, ми не запізнюємось.", ansEn: "No, we are not late.", extra: ["no we aren't late", "no we're not late"], hint: "Використай: not late" },
+      { topic: "my-vony", topicLabel: "Ми / Вони", qEn: "Is he at work?", qUa: "Він на роботі?", goalUa: "Так, він на роботі.", ansEn: "Yes, he is at work.", extra: ["yes he's at work", "yes he is"], hint: "Використай: he is at work" },
+      { topic: "my-vony", topicLabel: "Ми / Вони", qEn: "Where is she now?", qUa: "Де вона зараз?", goalUa: "Вона на кухні.", ansEn: "She is in the kitchen.", extra: ["she's in the kitchen"], hint: "Почни з: She is in..." },
+
+      { topic: "this-that", topicLabel: "Цей / Це / Ці / Ті", qEn: "Is this your bag?", qUa: "Це твоя сумка?", goalUa: "Так, це моя сумка.", ansEn: "Yes, this is my bag.", extra: ["yes this is my bag", "yes it is"], hint: "Використай: this is my bag" },
+      { topic: "this-that", topicLabel: "Цей / Це / Ці / Ті", qEn: "Are those your keys?", qUa: "То твої ключі?", goalUa: "Так, ті ключі мої.", ansEn: "Yes, those are my keys.", extra: ["yes those are my keys", "yes they are"], hint: "Використай: those are my keys" },
+      { topic: "this-that", topicLabel: "Цей / Це / Ці / Ті", qEn: "How much are these pens?", qUa: "Скільки коштують ці ручки?", goalUa: "Ці ручки тут.", ansEn: "These pens are here.", extra: ["these pens are here"], hint: "Почни з: These pens..." },
+      { topic: "this-that", topicLabel: "Цей / Це / Ці / Ті", qEn: "Can I have these pencils?", qUa: "Чи можу я взяти ці олівці?", goalUa: "Так, ось ці олівці.", ansEn: "Yes, here are these pencils.", extra: ["yes here these pencils", "yes"], hint: "Використай: these pencils" },
+      { topic: "this-that", topicLabel: "Цей / Це / Ці / Ті", qEn: "Where is that laptop?", qUa: "Де той ноутбук?", goalUa: "Той ноутбук на столі.", ansEn: "That laptop is on the table.", extra: ["that laptop's on the table"], hint: "Почни з: That laptop is..." },
+      { topic: "this-that", topicLabel: "Цей / Це / Ці / Ті", qEn: "Are these your books?", qUa: "Це твої книги?", goalUa: "Ні, ті книги на столі.", ansEn: "No, those books are on the table.", extra: ["no those books are on the table"], hint: "Використай: those books" },
+      { topic: "this-that", topicLabel: "Цей / Це / Ці / Ті", qEn: "Is this your coat?", qUa: "Це твоя куртка?", goalUa: "Так, це моя куртка.", ansEn: "Yes, this is my coat.", extra: ["yes this is my coat"], hint: "Використай: this is my coat" },
+      { topic: "this-that", topicLabel: "Цей / Це / Ці / Ті", qEn: "What is that on the chair?", qUa: "Що то на стільці?", goalUa: "То мій рюкзак.", ansEn: "That is my backpack.", extra: ["that's my backpack"], hint: "Почни з: That is my..." },
+      { topic: "this-that", topicLabel: "Цей / Це / Ці / Ті", qEn: "Are these gloves warm?", qUa: "Ці рукавички теплі?", goalUa: "Так, ці рукавички гарні.", ansEn: "Yes, these gloves are nice.", extra: ["yes these gloves are nice"], hint: "Використай: these gloves" },
+      { topic: "this-that", topicLabel: "Цей / Це / Ці / Ті", qEn: "Do you need this dictionary?", qUa: "Тобі потрібен цей словник?", goalUa: "Так, мені потрібен цей словник.", ansEn: "Yes, I need this dictionary.", extra: ["yes i need this dictionary"], hint: "Використай: I need this dictionary" },
+
+      { topic: "everyday", topicLabel: "Побут і поїздки", qEn: "How is the weather today?", qUa: "Яка сьогодні погода?", goalUa: "Сьогодні холодно і вітряно.", ansEn: "It is cold and windy today.", extra: ["it's cold and windy today", "it is very cold today"], hint: "Використай: cold and windy today" },
+      { topic: "everyday", topicLabel: "Побут і поїздки", qEn: "Where is my flashlight?", qUa: "Де мій ліхтарик?", goalUa: "Ліхтарик на столі.", ansEn: "The flashlight is on the table.", extra: ["the flashlight's on the table", "it is on the table"], hint: "Використай: flashlight is on the table" },
+      { topic: "everyday", topicLabel: "Побут і поїздки", qEn: "Are you hungry?", qUa: "Ти голодний?", goalUa: "Так, я голодний.", ansEn: "Yes, I am hungry.", extra: ["yes i'm hungry", "yes i am"], hint: "Почни з: Yes, I am..." },
+      { topic: "everyday", topicLabel: "Побут і поїздки", qEn: "Can I sit here?", qUa: "Можна мені тут сісти?", goalUa: "Так, усе добре.", ansEn: "Yes, everything is okay.", extra: ["yes everything's okay", "yes everything is ok"], hint: "Використай: everything is okay" },
+      { topic: "everyday", topicLabel: "Побут і поїздки", qEn: "Where is my wallet?", qUa: "Де мій гаманець?", goalUa: "Він у сумці.", ansEn: "It is in the bag.", extra: ["it's in the bag"], hint: "Почни з: It is in..." },
+      { topic: "everyday", topicLabel: "Побут і поїздки", qEn: "Are you going home now?", qUa: "Ти зараз ідеш додому?", goalUa: "Так, я йду додому.", ansEn: "Yes, I am going home.", extra: ["yes i'm going home"], hint: "Використай: going home" },
+      { topic: "everyday", topicLabel: "Побут і поїздки", qEn: "Do you have an umbrella?", qUa: "У тебе є парасолька?", goalUa: "Так, парасолька тут.", ansEn: "Yes, the umbrella is here.", extra: ["yes the umbrella's here", "yes"], hint: "Використай: umbrella is here" },
+      { topic: "everyday", topicLabel: "Побут і поїздки", qEn: "Is the bus here?", qUa: "Автобус тут?", goalUa: "Так, автобус тут.", ansEn: "Yes, the bus is here.", extra: ["yes the bus's here", "yes it is"], hint: "Використай: the bus is here" },
+      { topic: "everyday", topicLabel: "Побут і поїздки", qEn: "What do you need for the lesson?", qUa: "Що тобі потрібно для уроку?", goalUa: "Мені потрібна ручка і папір.", ansEn: "I need a pen and paper.", extra: ["i need pen and paper"], hint: "Використай: a pen and paper" },
+      { topic: "everyday", topicLabel: "Побут і поїздки", qEn: "Are you ready to go?", qUa: "Ти готовий іти?", goalUa: "Так, зачекай секунду.", ansEn: "Yes, wait a second.", extra: ["yes wait a second"], hint: "Використай: wait a second" }
     ];
 
-    // Доповнюємо до 72 унікальних діалогів (9-72) з комбінаціями ти/ви/ми/вони/цей/це/ці/ті та слів зі словника
-    (function expandDialoguesTo72() {
-      const scenarios = [
-        { cat: "ty-vy", focus: "Форма: Ти", title: "У класі чи на занятті", ctx: "Запитання під час уроку", a1: "Can you open the door?", ua1: "Можеш відчинити двері?", b1: "Yes, I can open it.", ub1: "Так, я можу відчинити.", a2: "What are you doing now?", ua2: "Що ти зараз робиш?", b2: "I am reading a lesson.", ub2: "Я читаю урок.", w: ["Door", "Lesson", "Now"] },
-        { cat: "ty-vy", focus: "Форма: Ви", title: "Уточнення в місті", ctx: "Ввічливе запитання перехожого", a1: "Are you from the city?", ua1: "Ви з цього міста?", b1: "Yes, I live here.", ub1: "Так, я тут живу.", a2: "Do you have a pen or paper?", ua2: "У вас є ручка чи папір?", b2: "Yes, here is a pen.", ub2: "Так, ось ручка.", w: ["Pen", "Paper", "Here"] },
-        { cat: "my-vony", focus: "Форма: Ми", title: "Навчання та практика", ctx: "Двоє студентів обговорюють завдання", a1: "Do we have a test today?", ua1: "У нас сьогодні є тест?", b1: "We don't know yet.", ub1: "Ми ще не знаємо.", a2: "Let's study together.", ua2: "Давай повчимося разом.", b2: "Good idea, I need help.", ub2: "Гарна ідея, мені потрібна допомога.", w: ["Study", "Need", "Today"] },
-        { cat: "my-vony", focus: "Форма: Вони", title: "Вечірні справи друзів", ctx: "Обговорення вечірніх планів", a1: "Are they at home this evening?", ua1: "Вони вдома цього вечора?", b1: "Yes, they are at home.", ub1: "Так, вони вдома.", a2: "They don't have time today.", ua2: "У них немає часу сьогодні.", b2: "Okay, we can call tomorrow.", ub2: "Добре, можемо зателефонувати завтра.", w: ["Evening", "Today"] },
-        { cat: "this-that-these-those", focus: "Цей / Той", context: "Вибір одягу та спорядження", a1: "Is this coat warm?", ua1: "Ця куртка тепла?", b1: "Yes, it is very good for cold weather.", ub1: "Так, вона дуже хороша для холодної погоди.", a2: "What about that hat?", ua2: "А як щодо того капелюха?", b2: "That hat is mine too.", ub2: "Той капелюх теж мій.", w: ["Coat", "Hat", "Too"] },
-        { cat: "this-that-these-those", focus: "Ці / Ті", context: "Огляд речей у кімнаті", a1: "Are these your books?", ua1: "Це твої книги?", b1: "No, those books are on the table.", ub1: "Ні, ті книги на столі.", a2: "And these gloves?", ua2: "А ці рукавички?", b2: "I need these gloves for today.", ub2: "Мені потрібні ці рукавички на сьогодні.", w: ["Table", "Gloves", "Need"] },
-        { cat: "everyday", focus: "Погода і дорога", context: "Вихід на вулицю вранці", a1: "How is the weather this morning?", ua1: "Яка погода сьогодні вранці?", b1: "It is very cold and windy.", ub1: "Дуже холодно і вітряно.", a2: "Do you need an umbrella?", ua2: "Тобі потрібна парасолька?", b2: "Yes, and a scarf.", ub2: "Так, і шарф.", w: ["Morning", "Windy", "Umbrella", "Scarf"] },
-        { cat: "everyday", focus: "Спорядження та поїздка", context: "Збори в дорогу", a1: "Where is my backpack and flashlight?", ua1: "Де мій рюкзак і ліхтарик?", b1: "They are near the door.", ub1: "Вони біля дверей.", a2: "Don't forget your wallet.", ua2: "Не забудь свій гаманець.", b2: "I have it now.", ub2: "Він уже в мене.", w: ["Backpack", "Flashlight", "Door", "Wallet"] }
-      ];
+    let dlgTopicFilter = 'all';
+    let dlgPool = [];
+    let dlgQuestionIndex = 0;
+    let currentDialogueQuestion = null;
+    let dlgQuestionAnswered = false;
 
-      let nextId = DIALOGUES_DATA.length + 1;
-      for (let cycle = 0; cycle < 8; cycle++) {
-        for (const base of scenarios) {
-          if (nextId > 72) break;
-          DIALOGUES_DATA.push({
-            id: nextId,
-            title: `${base.title} (вар. ${cycle + 1})`,
-            category: base.cat,
-            focusLabel: base.focus,
-            context: base.ctx,
-            vocabWords: base.w,
-            lines: [
-              { speaker: "A", en: base.a1, ua: base.ua1 },
-              { speaker: "B", en: base.b1, ua: base.ub1 },
-              { speaker: "A", en: base.a2, ua: base.ua2 },
-              { speaker: "B", en: base.b2, ua: base.ub2 }
-            ]
-          });
-          nextId++;
-        }
-      }
-    })();
+    function buildDialogueQuestionPool() {
+      dlgPool = dlgTopicFilter === 'all'
+        ? [...DIALOGUE_QA_ITEMS]
+        : DIALOGUE_QA_ITEMS.filter(item => item.topic === dlgTopicFilter);
+      if (dlgPool.length === 0) dlgPool = [...DIALOGUE_QA_ITEMS];
+      dlgQuestionIndex = 0;
+    }
 
-    let dlgFilter = 'all';
-    let currentDialogueId = DIALOGUES_DATA[0].id;
-    let showDialogueTranslations = true;
-    let masteredDialogues = new Set();
-
-    function setDialogueFilter(filter) {
-      dlgFilter = filter;
-      document.querySelectorAll('.dlg-f-btn').forEach(btn => {
-        btn.className = 'dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+    function setDialogueTopic(topic) {
+      dlgTopicFilter = topic;
+      document.querySelectorAll('.dlg-top-btn').forEach(btn => {
+        btn.className = 'dlg-top-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
       });
-      const active = document.getElementById(`dlg-f-${filter}`);
-      if (active) active.className = 'dlg-f-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition';
+      const active = document.getElementById(`dlg-top-${topic}`);
+      if (active) active.className = 'dlg-top-btn px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white transition';
+      buildDialogueQuestionPool();
+      generateDialogueQuestion();
+    }
 
-      const list = getFilteredDialogues();
-      if (list.length > 0 && !list.some(d => d.id === currentDialogueId)) {
-        currentDialogueId = list[0].id;
+    function generateDialogueQuestion() {
+      if (dlgPool.length === 0) buildDialogueQuestionPool();
+      if (dlgQuestionIndex >= dlgPool.length) dlgQuestionIndex = 0;
+
+      currentDialogueQuestion = dlgPool[dlgQuestionIndex];
+      dlgQuestionAnswered = false;
+
+      document.getElementById('dlg-q-counter').textContent = `Питання ${dlgQuestionIndex + 1} / ${dlgPool.length}`;
+      document.getElementById('dlg-q-topic').textContent = currentDialogueQuestion.topicLabel;
+      document.getElementById('dlg-q-en').textContent = currentDialogueQuestion.qEn;
+      document.getElementById('dlg-q-ua').textContent = currentDialogueQuestion.qUa;
+      document.getElementById('dlg-q-goal').textContent = currentDialogueQuestion.goalUa;
+      document.getElementById('dlg-q-hint').textContent = '';
+
+      const input = document.getElementById('dlg-reply-input');
+      input.value = '';
+      input.disabled = false;
+      input.className = 'w-full px-5 py-3.5 text-base sm:text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition';
+
+      document.getElementById('dlg-reply-feedback').classList.add('hidden');
+      document.getElementById('dlg-skip-btn').classList.remove('hidden');
+      document.getElementById('dlg-submit-btn').textContent = 'Перевірити відповідь';
+      renderDialogueWordBank(currentDialogueQuestion.ansEn);
+    }
+
+    function renderDialogueWordBank(targetAnswer) {
+      const cleanTokens = targetAnswer.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
+      const distractors = ['I', 'am', 'are', 'we', 'they', 'this', 'that', 'these', 'those', 'not', 'here', 'now'].filter(
+        w => !cleanTokens.map(t => t.toLowerCase()).includes(w.toLowerCase())
+      );
+      const bankWords = [...cleanTokens, ...distractors.slice(0, 2)].sort(() => Math.random() - 0.5);
+
+      const bankEl = document.getElementById('dlg-word-bank');
+      bankEl.innerHTML = '';
+      bankWords.forEach(token => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200/80 text-sm font-semibold transition active:scale-95';
+        btn.textContent = token;
+        btn.onclick = () => {
+          if (dlgQuestionAnswered) return;
+          const inp = document.getElementById('dlg-reply-input');
+          inp.value = inp.value.trim() ? `${inp.value.trim()} ${token}` : token;
+          inp.focus();
+        };
+        bankEl.appendChild(btn);
+      });
+    }
+
+    function clearDialogueBuilder() {
+      if (!dlgQuestionAnswered) {
+        document.getElementById('dlg-reply-input').value = '';
+        document.getElementById('dlg-reply-input').focus();
       }
-      renderDialogueList();
-      renderCurrentDialogue();
     }
 
-    function hasUnlearnedVocab(dlg) {
-      const unlearnedSet = new Set(words.filter(w => !w.learned).map(w => w.en.toLowerCase()));
-      return (dlg.vocabWords || []).some(vw => unlearnedSet.has(vw.toLowerCase()));
+    function giveDialogueAnswerHint() {
+      if (currentDialogueQuestion && !dlgQuestionAnswered) {
+        document.getElementById('dlg-q-hint').textContent = `💡 ${currentDialogueQuestion.hint}`;
+      }
     }
 
-    function getFilteredDialogues() {
-      if (dlgFilter === 'all') return DIALOGUES_DATA;
-      if (dlgFilter === 'learning') return DIALOGUES_DATA.filter(d => hasUnlearnedVocab(d));
-      return DIALOGUES_DATA.filter(d => d.category === dlgFilter);
+    function speakDialogueQuestion() {
+      if (currentDialogueQuestion) speakText(currentDialogueQuestion.qEn);
     }
 
-    function renderDialogueList() {
-      const list = getFilteredDialogues();
-      document.getElementById('dlg-list-count').textContent = `Показано: ${list.length}`;
-      const container = document.getElementById('dlg-list');
-
-      container.innerHTML = list.map(d => {
-        const isSelected = d.id === currentDialogueId;
-        const isMastered = masteredDialogues.has(d.id);
-        return `
-          <button onclick="selectDialogue(${d.id})" class="w-full text-left p-3 rounded-2xl border transition ${isSelected ? 'bg-indigo-50 border-indigo-300 text-indigo-950' : 'bg-white border-slate-100 hover:bg-slate-50 text-slate-800'}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-indigo-600">#${d.id} · ${escapeHtml(d.focusLabel)}</span>
-              ${isMastered ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✓</span>' : ''}
-            </div>
-            <p class="text-xs sm:text-sm font-bold truncate mt-0.5">${escapeHtml(d.title)}</p>
-          </button>
-        `;
-      }).join('');
+    function speakDialogueExpectedAnswer() {
+      if (currentDialogueQuestion) speakText(currentDialogueQuestion.ansEn);
     }
 
-    function selectDialogue(id) {
-      currentDialogueId = id;
-      renderDialogueList();
-      renderCurrentDialogue();
-    }
+    function checkDialogueReply() {
+      if (dlgQuestionAnswered) {
+        dlgQuestionIndex++;
+        generateDialogueQuestion();
+        setTimeout(() => document.getElementById('dlg-reply-input').focus(), 50);
+        return;
+      }
 
-    function renderCurrentDialogue() {
-      const dlg = DIALOGUES_DATA.find(d => d.id === currentDialogueId) || DIALOGUES_DATA[0];
-      document.getElementById('dlg-badge-num').textContent = `#${dlg.id}`;
-      document.getElementById('dlg-badge-focus').textContent = dlg.focusLabel;
-      document.getElementById('dlg-badge-vocab').classList.toggle('hidden', !hasUnlearnedVocab(dlg));
-      document.getElementById('dlg-title').textContent = dlg.title;
-      document.getElementById('dlg-context').textContent = dlg.context;
+      const input = document.getElementById('dlg-reply-input');
+      const userNorm = normalizeSentence(input.value);
+      if (!userNorm) return;
 
-      const linesEl = document.getElementById('dlg-lines');
-      linesEl.innerHTML = dlg.lines.map(line => `
-        <div class="p-3.5 rounded-2xl border border-slate-200/80 ${line.speaker === 'A' ? 'bg-slate-50/70' : 'bg-indigo-50/40'} flex items-start justify-between gap-3">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider ${line.speaker === 'A' ? 'text-slate-500' : 'text-indigo-600'}">Співрозмовник ${line.speaker}</span>
-            <p class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">${escapeHtml(line.en)}</p>
-            ${showDialogueTranslations ? `<p class="text-xs sm:text-sm text-slate-600 mt-0.5">${escapeHtml(line.ua)}</p>` : ''}
-          </div>
-          <button onclick="speakText('${escapeAttr(line.en)}')" class="p-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-600 border border-slate-200/70 shrink-0 transition" title="Озвучити репліку">🔊</button>
-        </div>
-      `).join('');
+      dlgQuestionAnswered = true;
+      input.disabled = true;
 
-      const targetLine = dlg.lines[1] || dlg.lines[0];
-      document.getElementById('dlg-practice-ua').textContent = targetLine.ua;
-      document.getElementById('dlg-practice-input').value = '';
-      const fb = document.getElementById('dlg-practice-feedback');
-      fb.classList.add('hidden');
-      fb.dataset.expected = targetLine.en;
-    }
-
-    function toggleDialogueTranslations() {
-      showDialogueTranslations = !showDialogueTranslations;
-      renderCurrentDialogue();
-    }
-
-    function speakFullDialogue() {
-      const dlg = DIALOGUES_DATA.find(d => d.id === currentDialogueId);
-      if (!dlg) return;
-      speakText(dlg.lines.map(l => l.en).join('. '));
-    }
-
-    function checkDialoguePractice() {
-      const fb = document.getElementById('dlg-practice-feedback');
-      const expected = fb.dataset.expected || '';
-      const userVal = document.getElementById('dlg-practice-input').value;
-      if (!userVal.trim()) return;
-
-      const isCorrect = normalizeSentence(userVal) === normalizeSentence(expected);
+      const acceptedList = [currentDialogueQuestion.ansEn, ...(currentDialogueQuestion.extra || [])].map(normalizeSentence);
+      const isCorrect = acceptedList.includes(userNorm);
       recordAnswerStats(isCorrect);
-      speakText(expected);
+      speakText(currentDialogueQuestion.ansEn);
 
-      fb.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
-      fb.classList.add(isCorrect ? 'text-emerald-700' : 'text-rose-700');
-      fb.textContent = isCorrect ? `✅ Правильно: ${expected}` : `❌ Очікувалося: ${expected}`;
+      const feedback = document.getElementById('dlg-reply-feedback');
+      feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+      feedback.classList.add(...(isCorrect ? ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200'] : ['bg-rose-50', 'text-rose-800', 'border-rose-200']));
+      document.getElementById('dlg-reply-title').textContent = isCorrect ? '🎉 Правильна відповідь!' : '❌ Приклад правильної відповіді:';
+      document.getElementById('dlg-reply-answer').textContent = currentDialogueQuestion.ansEn;
+
+      document.getElementById('dlg-skip-btn').classList.add('hidden');
+      document.getElementById('dlg-submit-btn').textContent = 'Наступне запитання →';
     }
 
-    function stepDialogue(delta) {
-      const list = getFilteredDialogues();
-      if (list.length === 0) return;
-      const idx = list.findIndex(d => d.id === currentDialogueId);
-      const nextIdx = (idx + delta + list.length) % list.length;
-      currentDialogueId = list[nextIdx].id;
-      renderDialogueList();
-      renderCurrentDialogue();
-    }
-
-    function pickRandomDialogue(prioritizeLearning = true) {
-      const list = getFilteredDialogues();
-      if (list.length === 0) return;
-      if (prioritizeLearning) {
-        const learningList = list.filter(d => hasUnlearnedVocab(d));
-        if (learningList.length > 0 && Math.random() < 0.75) {
-          currentDialogueId = learningList[Math.floor(Math.random() * learningList.length)].id;
-          renderDialogueList();
-          renderCurrentDialogue();
-          return;
-        }
-      }
-      currentDialogueId = list[Math.floor(Math.random() * list.length)].id;
-      renderDialogueList();
-      renderCurrentDialogue();
-    }
-
-    function markDialogueMastered(mastered) {
-      if (mastered) {
-        masteredDialogues.add(currentDialogueId);
-        recordAnswerStats(true);
-        showToast('Діалог позначено як засвоєний', '✅');
-        stepDialogue(1);
-      } else {
-        masteredDialogues.delete(currentDialogueId);
-        recordAnswerStats(false);
-        showToast('Діалог залишено для повторення', '🔄');
-        renderDialogueList();
-      }
+    function nextDialogueQuestion(countAsSkip = true) {
+      if (countAsSkip) recordAnswerStats(false);
+      dlgQuestionIndex++;
+      generateDialogueQuestion();
+      document.getElementById('dlg-reply-input').focus();
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
