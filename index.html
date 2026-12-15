@@ -6,6 +6,11 @@
   <title>WordMaster UA — Пилипчука Андрія</title>
   <!-- Підключення Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
   <!-- Шрифт Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,9 +18,12 @@
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    html.dark body {
+      background: linear-gradient(to bottom right, #020617, #0f172a, #020617);
+      color: #f1f5f9;
     }
 
     /* 3D анімація перевороту картки */
@@ -59,91 +67,100 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #f1f5f9;
+      background: transparent;
     }
     ::-webkit-scrollbar-thumb {
       background: #cbd5e1;
       border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-emerald-50/30">
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-emerald-50/30 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
 
-  <!-- Повідомлення (Toast notification замість alert) -->
+  <!-- Спливаюче повідомлення (Toast notification) -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div id="toast-content" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5">
+    <div id="toast-content" class="bg-slate-900 dark:bg-indigo-950 border border-slate-700/60 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5">
       <span id="toast-icon">✨</span>
       <span id="toast-text">Повідомлення</span>
     </div>
   </div>
 
-  <!-- Верхня панель (Header + Статистика) -->
-  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+  <!-- Верхня панель (Header + Статистика + Перемикач теми) -->
+  <header class="bg-white/85 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 transition-colors duration-200">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <!-- Логотип -->
+      <!-- Логотип та назва проєкту -->
       <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200 dark:shadow-indigo-950/60">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
           </svg>
         </div>
         <div>
-          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">WordMaster <span class="text-indigo-600">UA</span></h1>
-          <p class="text-xs font-semibold text-slate-500 mt-0.5">Пилипчука Андрія</p>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">WordMaster <span class="text-indigo-600 dark:text-indigo-400">UA</span></h1>
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">Пилипчука Андрія</p>
         </div>
       </div>
 
-      <!-- Швидка статистика в шапці -->
+      <!-- Швидка статистика в шапці + Кнопка теми -->
       <div class="flex items-center gap-2 sm:gap-2.5">
         <!-- Вивчено -->
-        <div class="bg-emerald-50 border border-emerald-200/70 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="Кількість вивчених слів">
+        <div class="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/60 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="Кількість вивчених слів">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span class="text-xs text-emerald-800 font-medium hidden sm:inline">Вивчено:</span>
-          <span id="stat-learned" class="text-xs sm:text-sm font-bold text-emerald-700">0 / 0</span>
+          <span class="text-xs text-emerald-800 dark:text-emerald-300 font-medium hidden sm:inline">Вивчено:</span>
+          <span id="stat-learned" class="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300">0 / 0</span>
         </div>
 
         <!-- Точність за сесію -->
-        <div class="bg-indigo-50 border border-indigo-200/70 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="Точність відповідей у поточній сесії">
+        <div class="bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/60 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="Точність відповідей у поточній сесії">
           <span class="text-xs sm:text-sm">🎯</span>
-          <span id="stat-accuracy-mini" class="text-xs sm:text-sm font-bold text-indigo-700">0%</span>
+          <span id="stat-accuracy-mini" class="text-xs sm:text-sm font-bold text-indigo-700 dark:text-indigo-300">0%</span>
         </div>
 
         <!-- Серія (Streak) -->
-        <div class="bg-amber-50 border border-amber-200/70 px-3 py-1.5 rounded-2xl flex items-center gap-1" title="Серія правильних відповідей поспіль">
+        <div class="bg-amber-50 dark:bg-amber-950/60 border border-amber-200/70 dark:border-amber-800/60 px-3 py-1.5 rounded-2xl flex items-center gap-1" title="Серія правильних відповідей поспіль">
           <span class="text-xs sm:text-sm">🔥</span>
-          <span id="stat-streak" class="text-xs sm:text-sm font-bold text-amber-700">0</span>
+          <span id="stat-streak" class="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300">0</span>
         </div>
+
+        <!-- Перемикач світлої / темної теми -->
+        <button onclick="toggleTheme()" id="theme-toggle-btn" type="button" class="px-3 py-1.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95" title="Перемкнути світлу або темну тему">
+          <span id="theme-toggle-icon">🌙</span>
+          <span id="theme-toggle-label" class="hidden md:inline">Темна</span>
+        </button>
       </div>
     </div>
 
     <!-- Прогрес-бар вивчення словника -->
-    <div class="w-full bg-slate-100 h-1.5 overflow-hidden">
+    <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 overflow-hidden">
       <div id="global-progress-bar" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
     </div>
   </header>
 
   <!-- Навігація по режимах -->
   <nav class="max-w-5xl mx-auto w-full px-4 sm:px-6 pt-5 pb-2">
-    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 bg-slate-200/60 p-1.5 rounded-2xl">
-      <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 bg-slate-200/70 dark:bg-slate-800/90 p-1.5 rounded-2xl transition-colors duration-200">
+      <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm">
         <span>🃏</span> Картки
       </button>
-      <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+      <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
         <span>🎯</span> Тест
       </button>
-      <button onclick="switchTab('spelling')" id="tab-spelling" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+      <button onclick="switchTab('spelling')" id="tab-spelling" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
         <span>✍️</span> Правопис
       </button>
-      <button onclick="switchTab('sentences')" id="tab-sentences" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+      <button onclick="switchTab('sentences')" id="tab-sentences" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
         <span>🧩</span> Речення
       </button>
-      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
         <span>📊</span> Статистика
       </button>
-      <button onclick="switchTab('dictionary')" id="tab-dictionary" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+      <button onclick="switchTab('dictionary')" id="tab-dictionary" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
         <span>📚</span> Словник
       </button>
     </div>
@@ -156,15 +173,15 @@
     <section id="view-flashcards" class="view-section flex-1 flex flex-col items-center justify-center max-w-xl mx-auto w-full animate-fade-in">
       <!-- Фільтр для карток -->
       <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200/80 shadow-xs text-xs">
+        <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs text-xs">
           <button onclick="setCardFilter('unlearned')" id="fc-filter-unlearned" class="px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition">На вивченні</button>
-          <button onclick="setCardFilter('hard')" id="fc-filter-hard" class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 transition">Складні 🔥</button>
-          <button onclick="setCardFilter('all')" id="fc-filter-all" class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 transition">Усі</button>
+          <button onclick="setCardFilter('hard')" id="fc-filter-hard" class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Складні 🔥</button>
+          <button onclick="setCardFilter('all')" id="fc-filter-all" class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Усі</button>
         </div>
 
         <div class="flex items-center gap-2">
-          <span id="fc-counter" class="text-xs font-semibold text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200/80">1 / 148</span>
-          <button onclick="shuffleFlashcards()" class="p-2 bg-white hover:bg-slate-50 text-slate-600 rounded-xl border border-slate-200/80 shadow-xs transition active:scale-95" title="Перемішати з пріоритетом складних слів">
+          <span id="fc-counter" class="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800">1 / 148</span>
+          <button onclick="shuffleFlashcards()" class="p-2 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs transition active:scale-95" title="Перемішати з пріоритетом складних слів">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -175,15 +192,15 @@
       <!-- Інтерактивна 3D картка -->
       <div id="flashcard-wrapper" class="w-full h-72 sm:h-80 perspective-1000 cursor-pointer select-none" onclick="flipCard()">
         <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
-          
+
           <!-- Передня сторона (Англійське слово) -->
-          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8 flex flex-col items-center justify-between">
+          <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-3xl shadow-lg shadow-slate-200/70 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 flex flex-col items-center justify-between">
             <div class="w-full flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span id="fc-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">На повторенні</span>
-                <span id="fc-weight-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">Потребує уваги</span>
+                <span id="fc-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300">На повторенні</span>
+                <span id="fc-weight-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300">Потребує уваги</span>
               </div>
-              <button onclick="event.stopPropagation(); speakCurrentCard()" class="p-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition active:scale-90" title="Прослухати вимову">
+              <button onclick="event.stopPropagation(); speakCurrentCard()" class="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-600 dark:text-indigo-400 transition active:scale-90" title="Прослухати вимову">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                 </svg>
@@ -191,17 +208,17 @@
             </div>
 
             <div class="text-center my-auto px-2">
-              <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-2">Англійська</p>
-              <h2 id="fc-en-word" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight break-words">His</h2>
+              <p class="text-xs uppercase tracking-widest text-slate-400 dark:text-slate-500 font-semibold mb-2">Англійська</p>
+              <h2 id="fc-en-word" class="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight break-words">His</h2>
             </div>
 
-            <div class="text-xs text-slate-400 flex items-center gap-1.5">
-              <span>Натисни на картку або <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-600 font-sans">Пробіл</kbd>, щоб побачити переклад</span>
+            <div class="text-xs text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
+              <span>Натисни на картку або <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-slate-600 dark:text-slate-300 font-sans">Пробіл</kbd>, щоб побачити переклад</span>
             </div>
           </div>
 
           <!-- Зворотна сторона (Український переклад) -->
-          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-3xl shadow-xl shadow-indigo-200 p-6 sm:p-8 flex flex-col items-center justify-between">
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-indigo-700 dark:to-violet-800 text-white rounded-3xl shadow-xl shadow-indigo-200 dark:shadow-black/50 p-6 sm:p-8 flex flex-col items-center justify-between">
             <div class="w-full flex items-center justify-between">
               <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/20 text-white">Переклад</span>
               <button onclick="event.stopPropagation(); speakCurrentCard()" class="p-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white transition active:scale-90" title="Прослухати ще раз">
@@ -225,10 +242,10 @@
       </div>
 
       <!-- Повідомлення, якщо у фільтрі пусто -->
-      <div id="fc-empty-state" class="hidden w-full bg-white rounded-3xl shadow-md border border-slate-200 p-8 text-center">
+      <div id="fc-empty-state" class="hidden w-full bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-slate-200 dark:border-slate-800 p-8 text-center">
         <div class="text-5xl mb-3">🎉</div>
-        <h3 id="fc-empty-title" class="text-xl font-bold text-slate-900 mb-2">Чудова робота! Усі слова вивчено!</h3>
-        <p id="fc-empty-desc" class="text-sm text-slate-500 mb-5">Ти позначив усі слова у списку як вивчені. Можеш повторити їх усі або додати нові в розділі «Словник».</p>
+        <h3 id="fc-empty-title" class="text-xl font-bold text-slate-900 dark:text-white mb-2">Чудова робота! Усі слова вивчено!</h3>
+        <p id="fc-empty-desc" class="text-sm text-slate-500 dark:text-slate-400 mb-5">Ти позначив усі слова у списку як вивчені. Можеш повторити їх усі або додати нові в розділі «Словник».</p>
         <button onclick="setCardFilter('all')" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-2xl transition shadow-sm">
           Показати всі слова
         </button>
@@ -237,21 +254,21 @@
       <!-- Кнопки дій під карткою -->
       <div id="fc-controls" class="w-full mt-5 flex flex-col gap-3">
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="markCard(false)" class="py-3.5 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition active:scale-95">
+          <button onclick="markCard(false)" class="py-3.5 px-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800/70 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition active:scale-95">
             <span>🔄</span> Не знаю (повторити)
           </button>
-          <button onclick="markCard(true)" class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition active:scale-95">
+          <button onclick="markCard(true)" class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-200 dark:shadow-emerald-950/60 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition active:scale-95">
             <span>✅</span> Знаю слово
           </button>
         </div>
 
         <!-- Навігація стрілками -->
         <div class="flex items-center justify-between pt-1">
-          <button onclick="prevCard()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-white hover:shadow-xs transition flex items-center gap-1.5">
+          <button onclick="prevCard()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:shadow-xs transition flex items-center gap-1.5">
             <span>←</span> Попередня
           </button>
-          <span class="text-xs text-slate-400 hidden sm:inline">Клавіші: ← / → для навігації</span>
-          <button onclick="nextCard()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-white hover:shadow-xs transition flex items-center gap-1.5">
+          <span class="text-xs text-slate-400 dark:text-slate-500 hidden sm:inline">Клавіші: ← / → для навігації</span>
+          <button onclick="nextCard()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:shadow-xs transition flex items-center gap-1.5">
             Наступна <span>→</span>
           </button>
         </div>
@@ -261,29 +278,29 @@
     <!-- ==================== 2. РЕЖИМ ТЕСТУ ==================== -->
     <section id="view-quiz" class="view-section hidden flex-1 flex flex-col items-center justify-center max-w-xl mx-auto w-full animate-fade-in">
       <!-- Налаштування напрямку перекладу -->
-      <div class="w-full flex items-center justify-between mb-4 bg-white p-2 rounded-2xl border border-slate-200/80 shadow-xs">
-        <span class="text-xs font-semibold text-slate-500 pl-2">Напрямок перекладу:</span>
-        <div class="flex gap-1 bg-slate-100 p-1 rounded-xl">
+      <div class="w-full flex items-center justify-between mb-4 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 pl-2">Напрямок перекладу:</span>
+        <div class="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
           <button onclick="setQuizDirection('en-ua')" id="quiz-dir-en-ua" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">EN → UA</button>
-          <button onclick="setQuizDirection('ua-en')" id="quiz-dir-ua-en" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">UA → EN</button>
+          <button onclick="setQuizDirection('ua-en')" id="quiz-dir-ua-en" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">UA → EN</button>
         </div>
       </div>
 
       <!-- Картка питання -->
-      <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8">
+      <div class="w-full bg-white dark:bg-slate-900 rounded-3xl shadow-lg shadow-slate-200/70 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-2">
-            <span id="quiz-prompt-label" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Обери правильний переклад</span>
-            <span id="quiz-hard-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Складне слово</span>
+            <span id="quiz-prompt-label" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Обери правильний переклад</span>
+            <span id="quiz-hard-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300">Складне слово</span>
           </div>
-          <button id="quiz-speak-btn" onclick="speakQuizWord()" class="p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition active:scale-90" title="Озвучити слово">
+          <button id="quiz-speak-btn" onclick="speakQuizWord()" class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-600 dark:text-indigo-400 transition active:scale-90" title="Озвучити слово">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
             </svg>
           </button>
         </div>
 
-        <h2 id="quiz-question" class="text-2xl sm:text-4xl font-extrabold text-slate-900 my-5 text-center break-words">Flashlight</h2>
+        <h2 id="quiz-question" class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white my-5 text-center break-words">Flashlight</h2>
 
         <!-- Варіанти відповідей -->
         <div id="quiz-options" class="grid grid-cols-1 gap-3 mt-6">
@@ -292,7 +309,7 @@
 
         <!-- Кнопка "Далі" -->
         <div id="quiz-next-wrap" class="mt-6 hidden">
-          <button onclick="generateQuizQuestion()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+          <button onclick="generateQuizQuestion()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md shadow-indigo-200 dark:shadow-indigo-950/60 transition flex items-center justify-center gap-2">
             Наступне питання <span>→</span>
           </button>
         </div>
@@ -301,21 +318,21 @@
 
     <!-- ==================== 3. РЕЖИМ ПРАВОПИСУ ==================== -->
     <section id="view-spelling" class="view-section hidden flex-1 flex flex-col items-center justify-center max-w-xl mx-auto w-full animate-fade-in">
-      <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8">
+      <div class="w-full bg-white dark:bg-slate-900 rounded-3xl shadow-lg shadow-slate-200/70 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Напиши англійською</span>
-            <span id="spell-hard-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Складне слово</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Напиши англійською</span>
+            <span id="spell-hard-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300">Складне слово</span>
           </div>
-          <button onclick="giveSpellingHint()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/70 transition flex items-center gap-1">
+          <button onclick="giveSpellingHint()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60 transition flex items-center gap-1">
             <span>💡</span> Підказка
           </button>
         </div>
 
         <!-- Український переклад -->
         <div class="text-center my-6">
-          <h2 id="spell-ua-word" class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-snug">Армійські черевики (берці)</h2>
-          <p id="spell-hint-text" class="text-sm font-mono font-bold text-indigo-600 mt-3 tracking-widest min-h-[20px]"></p>
+          <h2 id="spell-ua-word" class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white leading-snug">Армійські черевики (берці)</h2>
+          <p id="spell-hint-text" class="text-sm font-mono font-bold text-indigo-600 dark:text-indigo-400 mt-3 tracking-widest min-h-[20px]"></p>
         </div>
 
         <!-- Поле введення -->
@@ -328,7 +345,7 @@
               autocapitalize="none"
               spellcheck="false"
               placeholder="Введи слово англійською..."
-              class="w-full px-5 py-4 text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition"
+              class="w-full px-5 py-4 text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition"
             />
           </div>
 
@@ -337,17 +354,17 @@
             <p id="spell-feedback-title" class="font-bold text-base"></p>
             <div class="flex items-center justify-center gap-2 mt-1">
               <p id="spell-feedback-answer" class="text-lg font-extrabold tracking-wide"></p>
-              <button type="button" onclick="speakSpellingWord()" class="p-1.5 rounded-lg bg-white/70 hover:bg-white text-slate-700 transition" title="Послухати вимову">
+              <button type="button" onclick="speakSpellingWord()" class="p-1.5 rounded-lg bg-white/70 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Послухати вимову">
                 🔊
               </button>
             </div>
           </div>
 
           <div class="flex gap-3 pt-1">
-            <button type="button" onclick="skipSpellingWord()" id="spell-skip-btn" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+            <button type="button" onclick="skipSpellingWord()" id="spell-skip-btn" class="px-5 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
               Не знаю / Пропустити
             </button>
-            <button type="submit" id="spell-submit-btn" class="flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition">
+            <button type="submit" id="spell-submit-btn" class="flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 dark:shadow-indigo-950/60 transition">
               Перевірити
             </button>
           </div>
@@ -357,14 +374,14 @@
 
     <!-- ==================== 4. СКЛАДАННЯ РЕЧЕНЬ ==================== -->
     <section id="view-sentences" class="view-section hidden flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full animate-fade-in">
-      <div class="w-full bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8">
+      <div class="w-full bg-white dark:bg-slate-900 rounded-3xl shadow-lg shadow-slate-200/70 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span id="sent-counter" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Речення 1 / 12</span>
+          <span id="sent-counter" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Речення 1 / 40</span>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="giveSentenceHint()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/70 transition flex items-center gap-1">
+            <button type="button" onclick="giveSentenceHint()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60 transition flex items-center gap-1">
               <span>💡</span> Підказка
             </button>
-            <button type="button" onclick="speakTargetSentence()" class="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition active:scale-90" title="Озвучити правильне речення">
+            <button type="button" onclick="speakTargetSentence()" class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-600 dark:text-indigo-400 transition active:scale-90" title="Озвучити правильне речення">
               🔊
             </button>
           </div>
@@ -372,9 +389,9 @@
 
         <!-- Український переклад / ситуація -->
         <div class="text-center my-5">
-          <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1.5">Переклади або склади фразу</p>
-          <h2 id="sent-ua-prompt" class="text-xl sm:text-3xl font-extrabold text-slate-900 leading-snug">Чи можу я взяти / купити ті ручки?</h2>
-          <p id="sent-hint-text" class="text-sm font-medium text-indigo-600 mt-2.5 min-h-[20px]"></p>
+          <p class="text-xs uppercase tracking-widest text-slate-400 dark:text-slate-500 font-semibold mb-1.5">Переклади або склади фразу</p>
+          <h2 id="sent-ua-prompt" class="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-snug">Можна мені це купити?</h2>
+          <p id="sent-hint-text" class="text-sm font-medium text-indigo-600 dark:text-indigo-400 mt-2.5 min-h-[20px]"></p>
         </div>
 
         <!-- Поле складання / введення речення -->
@@ -386,14 +403,14 @@
             autocapitalize="off"
             spellcheck="false"
             placeholder="Напиши речення англійською або натисни на слова нижче..."
-            class="w-full px-5 py-4 text-base sm:text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition"
+            class="w-full px-5 py-4 text-base sm:text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition"
           />
 
           <!-- Кнопки-шматочки слів для швидкого складання -->
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-400">Швидкий конструктор (клікай по словах):</span>
-              <button type="button" onclick="clearSentenceBuilder()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">
+              <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">Швидкий конструктор (клікай по словах):</span>
+              <button type="button" onclick="clearSentenceBuilder()" class="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition">
                 Очистити поле
               </button>
             </div>
@@ -409,10 +426,10 @@
           </div>
 
           <div class="flex gap-3 pt-1">
-            <button type="button" onclick="nextSentenceQuestion(true)" id="sent-skip-btn" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+            <button type="button" onclick="nextSentenceQuestion(true)" id="sent-skip-btn" class="px-5 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
               Пропустити
             </button>
-            <button type="submit" id="sent-submit-btn" class="flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition">
+            <button type="submit" id="sent-submit-btn" class="flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 dark:shadow-indigo-950/60 transition">
               Перевірити
             </button>
           </div>
@@ -423,96 +440,96 @@
     <!-- ==================== 5. СТАТИСТИКА ГРИ ==================== -->
     <section id="view-stats" class="view-section hidden flex-1 flex flex-col w-full animate-fade-in">
       <!-- Заголовок та кнопка скидання сесії -->
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6 mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">📊 Статистика тренувань</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Слова, в яких ти помиляєшся, автоматично з'являються частіше</p>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">📊 Статистика тренувань</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Слова, в яких ти помиляєшся, автоматично з'являються частіше</p>
         </div>
-        <button onclick="resetSessionStats()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+        <button onclick="resetSessionStats()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
           Онулити поточну сесію
         </button>
       </div>
 
       <!-- Картки показників -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
-          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Зіграно за сесію</p>
-          <p id="st-session-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</p>
-          <p class="text-xs text-slate-500 mt-1">відповідей сьогодні</p>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-xs">
+          <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Зіграно за сесію</p>
+          <p id="st-session-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">0</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">відповідей сьогодні</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
-          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Точність сесії</p>
-          <p id="st-session-acc" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1">0%</p>
-          <p id="st-session-detail" class="text-xs text-slate-500 mt-1">0 правильних / 0 помилок</p>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-xs">
+          <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Точність сесії</p>
+          <p id="st-session-acc" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0%</p>
+          <p id="st-session-detail" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 правильних / 0 помилок</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
-          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Рекорд серії</p>
-          <p id="st-best-streak" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0 🔥</p>
-          <p id="st-current-streak" class="text-xs text-slate-500 mt-1">Зараз поспіль: 0</p>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-xs">
+          <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Рекорд серії</p>
+          <p id="st-best-streak" class="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0 🔥</p>
+          <p id="st-current-streak" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Зараз поспіль: 0</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
-          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Усього за весь час</p>
-          <p id="st-alltime-total" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</p>
-          <p id="st-alltime-acc" class="text-xs text-slate-500 mt-1">Загальна точність: 0%</p>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-xs">
+          <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Усього за весь час</p>
+          <p id="st-alltime-total" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</p>
+          <p id="st-alltime-acc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Загальна точність: 0%</p>
         </div>
       </div>
 
       <!-- Прогрес по словнику + Найскладніші слова -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pb-6">
         <!-- Розподіл слів -->
-        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between">
           <div>
-            <h3 class="text-base font-extrabold text-slate-900 mb-1">Рівень засвоєння словника</h3>
-            <p class="text-xs text-slate-500 mb-4">Алгоритм адаптивного повторення розподіляє слова за складністю</p>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">Рівень засвоєння словника</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Алгоритм адаптивного повторення розподіляє слова за складністю</p>
 
             <div class="space-y-3">
               <div>
                 <div class="flex justify-between text-xs font-bold mb-1">
-                  <span class="text-emerald-700">✅ Вивчені слова</span>
-                  <span id="st-bar-learned-text" class="text-emerald-700">0 (0%)</span>
+                  <span class="text-emerald-700 dark:text-emerald-400">✅ Вивчені слова</span>
+                  <span id="st-bar-learned-text" class="text-emerald-700 dark:text-emerald-400">0 (0%)</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                   <div id="st-bar-learned" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
               </div>
 
               <div>
                 <div class="flex justify-between text-xs font-bold mb-1">
-                  <span class="text-amber-700">🔄 У процесі вивчення</span>
-                  <span id="st-bar-learning-text" class="text-amber-700">0 (0%)</span>
+                  <span class="text-amber-700 dark:text-amber-400">🔄 У процесі вивчення</span>
+                  <span id="st-bar-learning-text" class="text-amber-700 dark:text-amber-400">0 (0%)</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                   <div id="st-bar-learning" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
               </div>
 
               <div>
                 <div class="flex justify-between text-xs font-bold mb-1">
-                  <span class="text-rose-700">🔥 Складні (попадаються частіше)</span>
-                  <span id="st-bar-hard-text" class="text-rose-700">0 (0%)</span>
+                  <span class="text-rose-700 dark:text-rose-400">🔥 Складні (попадаються частіше)</span>
+                  <span id="st-bar-hard-text" class="text-rose-700 dark:text-rose-400">0 (0%)</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                   <div id="st-bar-hard" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>Час у тренажері за сесію:</span>
-            <span id="st-session-time" class="font-bold text-slate-800">0 хв 00 с</span>
+            <span id="st-session-time" class="font-bold text-slate-800 dark:text-slate-200">0 хв 00 с</span>
           </div>
         </div>
 
         <!-- Топ найскладніших слів -->
-        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h3 class="text-base font-extrabold text-slate-900">🎯 Слова, де найбільше помилок</h3>
-              <p class="text-xs text-slate-500">Вони мають підвищений пріоритет у тестах і картках</p>
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">🎯 Слова, де найбільше помилок</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Вони мають підвищений пріоритет у тестах і картках</p>
             </div>
           </div>
 
@@ -526,20 +543,20 @@
     <!-- ==================== 6. МІЙ СЛОВНИК ==================== -->
     <section id="view-dictionary" class="view-section hidden flex-1 flex flex-col w-full animate-fade-in">
       <!-- Панель керування словником -->
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5 mb-4">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Мій словник (<span id="dict-total-count">148</span>)</h2>
-            <p class="text-xs text-slate-500">Слова автоматично підтягуються з Google Таблиці, також можна додавати вручну</p>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Мій словник (<span id="dict-total-count">148</span>)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Слова автоматично підтягуються з Google Таблиці, також можна додавати вручну</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="syncWordsFromGoogleSheet(true)" id="sync-sheets-btn" class="px-4 py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-sm font-bold flex items-center gap-1.5 transition active:scale-95" title="Завантажити нові слова з Google Таблиці">
+            <button onclick="syncWordsFromGoogleSheet(true)" id="sync-sheets-btn" class="px-4 py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 text-sm font-bold flex items-center gap-1.5 transition active:scale-95" title="Завантажити нові слова з Google Таблиці">
               <span>🔄</span> Оновити з таблиці
             </button>
-            <button onclick="openAddModal()" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-200 flex items-center gap-1.5 transition active:scale-95">
+            <button onclick="openAddModal()" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-200 dark:shadow-indigo-950/60 flex items-center gap-1.5 transition active:scale-95">
               <span>+</span> Додати слово
             </button>
-            <button onclick="openBulkModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold flex items-center gap-1.5 transition active:scale-95">
+            <button onclick="openBulkModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold flex items-center gap-1.5 transition active:scale-95">
               <span>📋</span> Імпорт списком
             </button>
           </div>
@@ -548,7 +565,7 @@
         <!-- Пошук та фільтри -->
         <div class="flex flex-col sm:flex-row gap-3">
           <div class="relative flex-1">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
@@ -556,15 +573,15 @@
               id="dict-search"
               oninput="renderDictionary()"
               placeholder="Пошук англійською або українською..."
-              class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:border-indigo-500 outline-none transition"
+              class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-indigo-500 outline-none transition"
             />
           </div>
 
-          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start sm:self-auto flex-wrap">
-            <button onclick="setDictFilter('all')" id="dict-filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition">Усі</button>
-            <button onclick="setDictFilter('hard')" id="dict-filter-hard" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Складні 🔥</button>
-            <button onclick="setDictFilter('learned')" id="dict-filter-learned" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Вивчені</button>
-            <button onclick="setDictFilter('unlearned')" id="dict-filter-unlearned" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">На повторенні</button>
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start sm:self-auto flex-wrap">
+            <button onclick="setDictFilter('all')" id="dict-filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition">Усі</button>
+            <button onclick="setDictFilter('hard')" id="dict-filter-hard" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Складні 🔥</button>
+            <button onclick="setDictFilter('learned')" id="dict-filter-learned" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Вивчені</button>
+            <button onclick="setDictFilter('unlearned')" id="dict-filter-unlearned" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">На повторенні</button>
           </div>
         </div>
       </div>
@@ -576,7 +593,7 @@
 
       <!-- Кнопка скидання прогресу внизу -->
       <div class="mt-auto pt-4 pb-8 flex justify-center">
-        <button onclick="openResetModal()" class="text-xs text-slate-400 hover:text-rose-600 underline transition">
+        <button onclick="openResetModal()" class="text-xs text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 underline transition">
           Скинути прогрес або повернути початковий словник
         </button>
       </div>
@@ -585,60 +602,60 @@
   </main>
 
   <!-- ==================== МОДАЛЬНЕ ВІКНО: ДОДАТИ / РЕДАГУВАТИ СЛОВО ==================== -->
-  <div id="word-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
+  <div id="word-modal" class="fixed inset-0 z-40 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">Додати нове слово</h3>
-        <button onclick="closeWordModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">✕</button>
+        <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">Додати нове слово</h3>
+        <button onclick="closeWordModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition">✕</button>
       </div>
       <form onsubmit="event.preventDefault(); saveWordFromModal();" class="space-y-4">
         <input type="hidden" id="modal-word-id" />
         <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Англійське слово або фраза</label>
-          <input type="text" id="modal-en-input" required placeholder="Наприклад: Adventure" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-indigo-500 outline-none text-sm font-semibold" />
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Англійське слово або фраза</label>
+          <input type="text" id="modal-en-input" required placeholder="Наприклад: Adventure" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 outline-none text-sm font-semibold" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Український переклад</label>
-          <input type="text" id="modal-ua-input" required placeholder="Наприклад: Пригода" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-indigo-500 outline-none text-sm font-semibold" />
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Український переклад</label>
+          <input type="text" id="modal-ua-input" required placeholder="Наприклад: Пригода" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 outline-none text-sm font-semibold" />
         </div>
         <div class="flex gap-2.5 pt-2">
-          <button type="button" onclick="closeWordModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">Скасувати</button>
-          <button type="submit" class="flex-1 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition">Зберегти</button>
+          <button type="button" onclick="closeWordModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">Скасувати</button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 dark:shadow-indigo-950/60 transition">Зберегти</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ==================== МОДАЛЬНЕ ВІКНО: МАСОВИЙ ІМПОРТ ==================== -->
-  <div id="bulk-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl animate-fade-in">
+  <div id="bulk-modal" class="fixed inset-0 z-40 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl animate-fade-in">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-extrabold text-slate-900">Імпорт слів списком</h3>
-        <button onclick="closeBulkModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">✕</button>
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Імпорт слів списком</h3>
+        <button onclick="closeBulkModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition">✕</button>
       </div>
-      <p class="text-xs text-slate-500 mb-3">Встав список слів у форматі <b>Слово - Переклад</b> (кожна пара з нового рядка). Дублікати будуть пропущені автоматично.</p>
-      <textarea id="bulk-textarea" rows="6" placeholder="Apple - Яблуко&#10;Journey - Подорож&#10;Success - Успіх" class="w-full p-4 rounded-2xl border border-slate-200 focus:border-indigo-500 outline-none text-sm font-medium"></textarea>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Встав список слів у форматі <b>Слово - Переклад</b> (кожна пара з нового рядка). Дублікати будуть пропущені автоматично.</p>
+      <textarea id="bulk-textarea" rows="6" placeholder="Apple - Яблуко&#10;Journey - Подорож&#10;Success - Успіх" class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-indigo-500 outline-none text-sm font-medium"></textarea>
       <div class="flex gap-2.5 pt-4">
-        <button type="button" onclick="closeBulkModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">Скасувати</button>
-        <button type="button" onclick="processBulkImport()" class="flex-1 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition">Додати слова</button>
+        <button type="button" onclick="closeBulkModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">Скасувати</button>
+        <button type="button" onclick="processBulkImport()" class="flex-1 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 dark:shadow-indigo-950/60 transition">Додати слова</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== МОДАЛЬНЕ ВІКНО: ПІДТВЕРДЖЕННЯ СКИДАННЯ ==================== -->
-  <div id="reset-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-fade-in text-center">
+  <div id="reset-modal" class="fixed inset-0 z-40 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-fade-in text-center">
       <div class="text-4xl mb-2">⚠️</div>
-      <h3 class="text-lg font-extrabold text-slate-900 mb-2">Керування прогресом</h3>
-      <p class="text-xs text-slate-500 mb-5">Обери дію. Цю операцію неможливо скасувати.</p>
+      <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">Керування прогресом</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Обери дію. Цю операцію неможливо скасувати.</p>
       <div class="space-y-2.5">
-        <button onclick="resetProgressOnly()" class="w-full py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-sm transition">
+        <button onclick="resetProgressOnly()" class="w-full py-3 rounded-2xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800/70 font-bold text-sm transition">
           Скинути тільки прогрес та статистику
         </button>
         <button onclick="resetToFactoryDefaults()" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
           Відновити початковий словник (148 слів)
         </button>
-        <button onclick="closeResetModal()" class="w-full py-2.5 rounded-2xl text-slate-500 hover:bg-slate-100 font-semibold text-sm transition">
+        <button onclick="closeResetModal()" class="w-full py-2.5 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm transition">
           Скасувати
         </button>
       </div>
@@ -804,10 +821,12 @@
 
     const STORAGE_KEY = 'wordmaster_ua_words_v1';
     const STATS_KEY = 'wordmaster_ua_stats_v2';
+    const THEME_KEY = 'wordmaster_ua_theme_v1';
 
     // Стан застосунку
     let words = [];
     let currentTab = 'flashcards';
+    let isDarkMode = false;
 
     // Глобальна статистика (зберігається в localStorage)
     let globalStats = {
@@ -844,88 +863,166 @@
     let dictFilter = 'all'; // 'all' | 'hard' | 'learned' | 'unlearned'
 
     // =========================================================================
-    // 2. АДАПТИВНА ЛОГІКА ПОВТОРЕННЯ (Складні слова випадають частіше)
+    // 2. АДАПТИВНИЙ АЛГОРИТМ ПОВТОРЕННЯ ТА ОБЛІК СТАТИСТИКИ
     // =========================================================================
-    function normalizeWordRecord(w, idx) {
+    function normalizeWordRecord(w, idx = 0) {
+      const wrongCount = Number.isFinite(w.wrongCount) ? w.wrongCount : 0;
+      const correctCount = Number.isFinite(w.correctCount) ? w.correctCount : 0;
+      let weight = Number.isFinite(w.weight) ? w.weight : 2;
+      if (!w.learned && wrongCount > 0 && weight < 4) {
+        weight = Math.min(10, 3 + wrongCount * 2);
+      }
+      if (w.learned && weight > 2) {
+        weight = 1;
+      }
       return {
-        id: w.id || ('w_' + (idx + 1) + '_' + Date.now()),
-        en: w.en,
-        ua: w.ua,
+        id: w.id || ('w_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
+        en: String(w.en || '').trim(),
+        ua: String(w.ua || '').trim(),
         learned: Boolean(w.learned),
-        weight: typeof w.weight === 'number' ? w.weight : (w.learned ? 1 : 3),
-        wrongCount: typeof w.wrongCount === 'number' ? w.wrongCount : 0,
-        correctCount: typeof w.correctCount === 'number' ? w.correctCount : 0
+        weight: Math.max(1, Math.min(12, weight)),
+        wrongCount,
+        correctCount
       };
-    }
-
-    // Вибір слова з урахуванням його ваги (Weighted Random Selection)
-    function pickWeightedWord(pool, excludeId = null) {
-      if (!pool || pool.length === 0) return null;
-      let candidates = excludeId && pool.length > 1 ? pool.filter(w => w.id !== excludeId) : pool;
-
-      const totalWeight = candidates.reduce((sum, w) => sum + Math.max(1, w.weight || 1), 0);
-      let randomPoint = Math.random() * totalWeight;
-
-      for (const word of candidates) {
-        randomPoint -= Math.max(1, word.weight || 1);
-        if (randomPoint <= 0) {
-          return word;
-        }
-      }
-      return candidates[candidates.length - 1];
-    }
-
-    // Зважене перемішування колоди карток (складні слова частіше опиняються на початку)
-    function weightedShuffle(list) {
-      const items = list.map(word => {
-        const w = Math.max(1, word.weight || 1);
-        const score = Math.pow(Math.random(), 1 / w);
-        return { word, score };
-      });
-      items.sort((a, b) => b.score - a.score);
-      return items.map(item => item.word);
-    }
-
-    // Реєстрація результату відповіді по конкретному слову + оновлення статистики
-    function recordWordAttempt(wordId, isCorrect) {
-      if (wordId) {
-        const word = words.find(w => w.id === wordId);
-        if (word) {
-          if (isCorrect) {
-            word.correctCount = (word.correctCount || 0) + 1;
-            word.weight = Math.max(1, (word.weight || 2) - 1);
-          } else {
-            word.wrongCount = (word.wrongCount || 0) + 1;
-            word.learned = false;
-            word.weight = Math.min(12, (word.weight || 2) + 4);
-          }
-          saveWords();
-        }
-      }
-      recordAnswerStats(isCorrect);
     }
 
     function recordAnswerStats(isCorrect) {
       if (isCorrect) {
-        sessionStats.correct++;
-        globalStats.totalCorrect++;
-        globalStats.streak++;
+        globalStats.streak += 1;
         if (globalStats.streak > globalStats.bestStreak) {
           globalStats.bestStreak = globalStats.streak;
         }
+        globalStats.totalCorrect += 1;
+        sessionStats.correct += 1;
       } else {
-        sessionStats.wrong++;
-        globalStats.totalWrong++;
         globalStats.streak = 0;
+        globalStats.totalWrong += 1;
+        sessionStats.wrong += 1;
       }
       saveGlobalStats();
       updateStatsUI();
+    }
+
+    function recordWordAttempt(wordId, isCorrect) {
+      recordAnswerStats(isCorrect);
+      const target = words.find(w => w.id === wordId);
+      if (!target) return;
+
+      if (isCorrect) {
+        target.correctCount = (target.correctCount || 0) + 1;
+        target.weight = Math.max(1, (target.weight || 2) - 1);
+      } else {
+        target.wrongCount = (target.wrongCount || 0) + 1;
+        target.learned = false;
+        target.weight = Math.min(12, (target.weight || 2) + 3);
+      }
+      saveWords();
+    }
+
+    function getWordWeight(word) {
+      if (!word) return 1;
+      let w = word.weight || 2;
+      if (!word.learned && (word.wrongCount || 0) > 0) {
+        w = Math.max(w, 4 + word.wrongCount * 2);
+      }
+      if (word.learned) {
+        w = Math.max(1, Math.min(2, w));
+      }
+      return Math.max(1, Math.min(12, w));
+    }
+
+    function pickWeightedWord(pool, excludeId = null) {
+      if (!pool || pool.length === 0) return null;
+      let candidates = pool;
+      if (excludeId && pool.length > 1) {
+        const filtered = pool.filter(w => w.id !== excludeId);
+        if (filtered.length > 0) candidates = filtered;
+      }
+
+      const weights = candidates.map(w => getWordWeight(w));
+      const totalWeight = weights.reduce((sum, val) => sum + val, 0);
+      let r = Math.random() * totalWeight;
+
+      for (let i = 0; i < candidates.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return candidates[i];
+      }
+      return candidates[candidates.length - 1];
+    }
+
+    function weightedShuffle(items) {
+      const remaining = [...items];
+      const result = [];
+
+      while (remaining.length > 0) {
+        const weights = remaining.map(item => getWordWeight(item));
+        const totalWeight = weights.reduce((sum, val) => sum + val, 0);
+        let r = Math.random() * totalWeight;
+        let chosenIdx = remaining.length - 1;
+
+        for (let i = 0; i < remaining.length; i++) {
+          r -= weights[i];
+          if (r <= 0) {
+            chosenIdx = i;
+            break;
+          }
+        }
+        result.push(remaining[chosenIdx]);
+        remaining.splice(chosenIdx, 1);
+      }
+      return result;
+    }
+
+    // =========================================================================
+    // 2.5 ПЕРЕМИКАННЯ СВІТЛОЇ ТА ТЕМНОЇ ТЕМИ
+    // =========================================================================
+    function applyTheme(dark) {
+      isDarkMode = Boolean(dark);
+      const root = document.documentElement;
+      if (isDarkMode) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+
+      const iconEl = document.getElementById('theme-toggle-icon');
+      const labelEl = document.getElementById('theme-toggle-label');
+      if (iconEl) iconEl.textContent = isDarkMode ? '☀️' : '🌙';
+      if (labelEl) labelEl.textContent = isDarkMode ? 'Світла' : 'Темна';
+
+      try {
+        localStorage.setItem(THEME_KEY, isDarkMode ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      applyTheme(!isDarkMode);
+      showToast(isDarkMode ? 'Увімкнено темний режим' : 'Увімкнено світлий режим', isDarkMode ? '🌙' : '☀️');
+    }
+
+    function initTheme() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'dark') {
+          applyTheme(true);
+          return;
+        }
+        if (savedTheme === 'light') {
+          applyTheme(false);
+          return;
+        }
+      } catch (e) {}
+
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark);
     }
 
     // =========================================================================
     // 3. ІНІЦІАЛІЗАЦІЯ, ЗБЕРЕЖЕННЯ ТА СИНХРОНІЗАЦІЯ З GOOGLE ТАБЛИЦЕЮ
     // =========================================================================
     function initApp() {
+      initTheme();
+
       try {
         const savedWords = localStorage.getItem(STORAGE_KEY);
         if (savedWords) {
@@ -963,6 +1060,7 @@
       }, 1000);
     }
 
+    // Парсер CSV із підтримкою лапок, переносів рядків і ком усередині комірок
     function parseCSV(text) {
       const rows = [];
       let row = [];
@@ -1019,7 +1117,7 @@
         const rows = parseCSV(csvText);
         if (!rows.length) return;
 
-        // Автовизначення рядка заголовків (якщо є Word / English / Слово)
+        // Автовизначення рядка заголовків
         const firstCell = (rows[0][0] || '').toLowerCase();
         const secondCell = (rows[0][1] || '').toLowerCase();
         const isHeaderRow = ['word', 'english', 'en', 'слово', 'англійська'].includes(firstCell) ||
@@ -1171,25 +1269,25 @@
 
       if (hardest.length === 0) {
         container.innerHTML = `
-          <div class="p-6 text-center bg-slate-50 rounded-2xl border border-slate-100">
-            <p class="text-sm font-semibold text-slate-600">Поки що немає проблемних слів ✨</p>
-            <p class="text-xs text-slate-400 mt-1">Якщо в якомусь слові зробиш помилку або натиснеш «Не знаю», воно з'явиться тут і почне випадати частіше.</p>
+          <div class="p-6 text-center bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-800">
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Поки що немає проблемних слів ✨</p>
+            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Якщо в якомусь слові зробиш помилку або натиснеш «Не знаю», воно з'явиться тут і почне випадати частіше.</p>
           </div>
         `;
         return;
       }
 
       container.innerHTML = hardest.map(w => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-50/50 border border-rose-100">
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/60">
           <div class="min-w-0">
-            <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(w.en)}</p>
-            <p class="text-xs text-slate-500 truncate">${escapeHtml(w.ua)}</p>
+            <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(w.en)}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(w.ua)}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs font-bold px-2 py-1 rounded-lg bg-rose-100 text-rose-800" title="Кількість помилок">
+            <span class="text-xs font-bold px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/70 text-rose-800 dark:text-rose-200" title="Кількість помилок">
               Помилок: ${w.wrongCount}
             </span>
-            <span class="text-xs font-bold px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800" title="Коефіцієнт частоти появи">
+            <span class="text-xs font-bold px-2 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/70 text-indigo-800 dark:text-indigo-200" title="Коефіцієнт частоти появи">
               ×${Math.max(1, Math.round(w.weight / 2))} частіше
             </span>
           </div>
@@ -1215,11 +1313,15 @@
         showToast('Озвучування не підтримується вашим браузером', '🔇');
         return;
       }
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US';
-      utterance.rate = 0.92;
-      window.speechSynthesis.speak(utterance);
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.92;
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        console.error('Помилка озвучування:', e);
+      }
     }
 
     // =========================================================================
@@ -1229,12 +1331,12 @@
       currentTab = tabName;
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
-        btn.classList.add('text-slate-600');
+        btn.classList.remove('bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-indigo-300', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'dark:text-slate-300');
       });
       const activeBtn = document.getElementById(`tab-${tabName}`);
-      activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
-      activeBtn.classList.remove('text-slate-600');
+      activeBtn.classList.add('bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-indigo-300', 'shadow-sm');
+      activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
 
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
       document.getElementById(`view-${tabName}`).classList.remove('hidden');
@@ -1266,7 +1368,7 @@
         if (f === filter) {
           btn.className = 'px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition';
         } else {
-          btn.className = 'px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:bg-slate-100 transition';
+          btn.className = 'px-3 py-1.5 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
         }
       });
       rebuildFlashcardDeck();
@@ -1343,10 +1445,10 @@
       const badge = document.getElementById('fc-status-badge');
       if (word.learned) {
         badge.textContent = 'Вивчено ✓';
-        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300';
       } else {
         badge.textContent = 'На повторенні';
-        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300';
       }
 
       const weightBadge = document.getElementById('fc-weight-badge');
@@ -1428,10 +1530,10 @@
       const btnUaEn = document.getElementById('quiz-dir-ua-en');
       if (dir === 'en-ua') {
         btnEnUa.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
-        btnUaEn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        btnUaEn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
       } else {
         btnUaEn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
-        btnEnUa.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        btnEnUa.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
       }
       generateQuizQuestion();
     }
@@ -1488,12 +1590,12 @@
 
       options.forEach((opt, index) => {
         const btn = document.createElement('button');
-        btn.className = 'quiz-opt-btn w-full text-left px-5 py-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 font-semibold text-slate-800 transition flex items-center justify-between gap-3';
+        btn.className = 'quiz-opt-btn w-full text-left px-5 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/40 font-semibold text-slate-800 dark:text-slate-100 transition flex items-center justify-between gap-3';
         btn.dataset.wordId = opt.id;
         const displayText = quizDirection === 'en-ua' ? opt.ua : opt.en;
         btn.innerHTML = `
           <span class="flex items-center gap-3">
-            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center">${index + 1}</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center">${index + 1}</span>
             <span>${escapeHtml(displayText)}</span>
           </span>
           <span class="status-icon text-lg"></span>
@@ -1523,12 +1625,12 @@
         const iconSpan = btn.querySelector('.status-icon');
 
         if (id === currentQuizWord.id) {
-          btn.classList.remove('border-slate-200');
-          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+          btn.classList.remove('border-slate-200', 'dark:border-slate-700');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/60', 'text-emerald-900', 'dark:text-emerald-200');
           iconSpan.textContent = '✅';
         } else if (id === selectedId && !isCorrect) {
-          btn.classList.remove('border-slate-200');
-          btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900', 'animate-shake');
+          btn.classList.remove('border-slate-200', 'dark:border-slate-700');
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/60', 'text-rose-900', 'dark:text-rose-200', 'animate-shake');
           iconSpan.textContent = '❌';
         } else {
           btn.classList.add('opacity-50');
@@ -1568,12 +1670,12 @@
       const input = document.getElementById('spell-input');
       input.value = '';
       input.disabled = false;
-      input.className = 'w-full px-5 py-4 text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition';
+      input.className = 'w-full px-5 py-4 text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition';
 
       document.getElementById('spell-feedback').classList.add('hidden');
       const submitBtn = document.getElementById('spell-submit-btn');
       submitBtn.textContent = 'Перевірити';
-      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition';
+      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 dark:shadow-indigo-950/60 transition';
       document.getElementById('spell-skip-btn').classList.remove('hidden');
     }
 
@@ -1630,19 +1732,19 @@
       const feedbackTitle = document.getElementById('spell-feedback-title');
       const feedbackAnswer = document.getElementById('spell-feedback-answer');
 
-      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'dark:bg-emerald-950/60', 'text-emerald-800', 'dark:text-emerald-200', 'border-emerald-200', 'dark:border-emerald-800', 'bg-rose-50', 'dark:bg-rose-950/60', 'text-rose-800', 'dark:text-rose-200', 'border-rose-200', 'dark:border-rose-800');
       feedbackBox.classList.add('border');
 
       if (isCorrect) {
-        input.classList.remove('border-slate-200');
-        input.classList.add('border-emerald-500', 'bg-emerald-50/40', 'text-emerald-900');
-        feedbackBox.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        input.classList.remove('border-slate-200', 'dark:border-slate-700');
+        input.classList.add('border-emerald-500', 'bg-emerald-50/40', 'dark:bg-emerald-950/30', 'text-emerald-900', 'dark:text-emerald-200');
+        feedbackBox.classList.add('bg-emerald-50', 'dark:bg-emerald-950/60', 'text-emerald-800', 'dark:text-emerald-200', 'border-emerald-200', 'dark:border-emerald-800');
         feedbackTitle.textContent = '🎉 Правильно! Чудова пам’ять!';
         feedbackAnswer.textContent = currentSpellWord.en;
       } else {
-        input.classList.remove('border-slate-200');
-        input.classList.add('border-rose-500', 'bg-rose-50/40', 'text-rose-900', 'animate-shake');
-        feedbackBox.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+        input.classList.remove('border-slate-200', 'dark:border-slate-700');
+        input.classList.add('border-rose-500', 'bg-rose-50/40', 'dark:bg-rose-950/30', 'text-rose-900', 'dark:text-rose-200', 'animate-shake');
+        feedbackBox.classList.add('bg-rose-50', 'dark:bg-rose-950/60', 'text-rose-800', 'dark:text-rose-200', 'border-rose-200', 'dark:border-rose-800');
         feedbackTitle.textContent = '❌ Є помилка (слово траплятиметься частіше):';
         feedbackAnswer.textContent = currentSpellWord.en;
       }
@@ -1650,7 +1752,7 @@
       document.getElementById('spell-skip-btn').classList.add('hidden');
       const submitBtn = document.getElementById('spell-submit-btn');
       submitBtn.textContent = 'Наступне слово →';
-      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow-md transition';
+      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white font-bold text-base shadow-md transition';
     }
 
     function skipSpellingWord() {
@@ -1674,9 +1776,9 @@
       ['all', 'hard', 'learned', 'unlearned'].forEach(f => {
         const btn = document.getElementById(`dict-filter-${f}`);
         if (f === filter) {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition';
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition';
         } else {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
         }
       });
       renderDictionary();
@@ -1698,8 +1800,8 @@
 
       if (filtered.length === 0) {
         listEl.innerHTML = `
-          <div class="col-span-full bg-white rounded-3xl border border-slate-200/80 p-8 text-center">
-            <p class="text-slate-500 text-sm">За вашим запитом слів не знайдено 🔍</p>
+          <div class="col-span-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8 text-center">
+            <p class="text-slate-500 dark:text-slate-400 text-sm">За вашим запитом слів не знайдено 🔍</p>
           </div>
         `;
         return;
@@ -1708,28 +1810,28 @@
       listEl.innerHTML = filtered.map(word => {
         const isHard = !word.learned && (word.weight >= 4 || word.wrongCount > 0);
         return `
-        <div class="bg-white rounded-2xl border ${word.learned ? 'border-emerald-200/80 bg-emerald-50/10' : (isHard ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200/80')} p-3.5 flex items-center justify-between gap-3 hover:shadow-sm transition">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border ${word.learned ? 'border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/10 dark:bg-emerald-950/20' : (isHard ? 'border-rose-200 dark:border-rose-800/70 bg-rose-50/20 dark:bg-rose-950/25' : 'border-slate-200/80 dark:border-slate-800')} p-3.5 flex items-center justify-between gap-3 hover:shadow-sm transition">
           <div class="flex items-center gap-3 min-w-0">
-            <button onclick="speakText('${escapeAttr(word.en)}')" class="w-9 h-9 shrink-0 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition active:scale-90" title="Прослухати">
+            <button onclick="speakText('${escapeAttr(word.en)}')" class="w-9 h-9 shrink-0 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center transition active:scale-90" title="Прослухати">
               🔊
             </button>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <p class="font-bold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(word.en)}</p>
-                ${isHard ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 shrink-0" title="Помилок: ${word.wrongCount}">🔥 ×${Math.max(1, Math.round(word.weight / 2))}</span>` : ''}
+                <p class="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate">${escapeHtml(word.en)}</p>
+                ${isHard ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/70 text-rose-700 dark:text-rose-200 shrink-0" title="Помилок: ${word.wrongCount}">🔥 ×${Math.max(1, Math.round(word.weight / 2))}</span>` : ''}
               </div>
-              <p class="text-xs sm:text-sm text-slate-500 truncate">${escapeHtml(word.ua)}</p>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">${escapeHtml(word.ua)}</p>
             </div>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="toggleWordLearned('${word.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${word.learned ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-amber-100 hover:text-amber-800'}" title="Змінити статус вивчення">
+            <button onclick="toggleWordLearned('${word.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${word.learned ? 'bg-emerald-100 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-200 dark:hover:bg-emerald-800/70' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 hover:text-amber-800 dark:hover:text-amber-200'}" title="Змінити статус вивчення">
               ${word.learned ? 'Вивчено ✓' : 'Вчу'}
             </button>
-            <button onclick="openEditModal('${word.id}')" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Редагувати">
+            <button onclick="openEditModal('${word.id}')" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition" title="Редагувати">
               ✏️
             </button>
-            <button onclick="deleteWord('${word.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Видалити">
+            <button onclick="deleteWord('${word.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition" title="Видалити">
               🗑️
             </button>
           </div>
@@ -1973,80 +2075,248 @@
     });
 
     // =========================================================================
-    // 11. СКЛАДАННЯ РЕЧЕНЬ (SENTENCE BUILDER)
+    // 11. СКЛАДАННЯ РЕЧЕНЬ (SENTENCE BUILDER) — 40 ФРАЗ
     // =========================================================================
     const SENTENCE_TEMPLATES = [
       {
-        ua: "Чи можу я взяти / купити ті ручки?",
-        en: "Can I have those pens?",
-        accepted: ["can i have those pens", "can i buy those pens"],
-        hint: "Починається з: Can I have ... (множина «ті» = those)"
+        ua: "Можна мені це купити?",
+        en: "Can I buy this?",
+        accepted: ["can i buy this"],
+        hint: "Починається з: Can I buy ..."
       },
       {
-        ua: "Скільки коштують ті ручки?",
-        en: "How much are those pens?",
-        accepted: ["how much are those pens", "how much do those pens cost"],
-        hint: "Питання ціни в множині: How much are those ...?"
+        ua: "Скільки це коштує?",
+        en: "How much is this?",
+        accepted: ["how much is this", "how much does this cost"],
+        hint: "Питання ціни в однині: How much is this?"
       },
       {
-        ua: "Скільки коштує цей ліхтарик?",
-        en: "How much is this flashlight?",
-        accepted: ["how much is this flashlight", "how much does this flashlight cost"],
-        hint: "Питання ціни в однині: How much is this ...?"
+        ua: "Скільки вони коштують?",
+        en: "How much are these?",
+        accepted: ["how much are these", "how much do these cost"],
+        hint: "Питання ціни в множині: How much are these?"
       },
       {
-        ua: "Чи можу я отримати склянку води?",
-        en: "Can I have a glass of water?",
-        accepted: ["can i have a glass of water", "can i get a glass of water"],
-        hint: "Ввічливе прохання: Can I have a glass of ...?"
+        ua: "У вас є більший розмір?",
+        en: "Do you have a bigger size?",
+        accepted: ["do you have a bigger size"],
+        hint: "Починається з: Do you have a bigger ..."
       },
       {
-        ua: "Мені потрібні рукавички та рюкзак.",
-        en: "I need gloves and a backpack.",
-        accepted: ["i need gloves and a backpack", "i need a backpack and gloves"],
-        hint: "Конструкція: I need ... and a ..."
+        ua: "У вас є це в чорному кольорі?",
+        en: "Do you have this in black?",
+        accepted: ["do you have this in black", "do you have it in black"],
+        hint: "Конструкція: Do you have this in ...?"
       },
       {
-        ua: "Де мій гаманець?",
-        en: "Where is my wallet?",
-        accepted: ["where is my wallet", "where's my wallet"],
-        hint: "Питання про місце: Where is my ...?"
+        ua: "Можна оплатити карткою?",
+        en: "Can I pay by card?",
+        accepted: ["can i pay by card", "can i pay with card", "can i pay by credit card"],
+        hint: "Починається з: Can I pay by ..."
       },
       {
-        ua: "Я не розумію, повтори, будь ласка.",
-        en: "I don't understand, repeat please.",
-        accepted: ["i don't understand repeat please", "i do not understand repeat please", "i don't understand please repeat"],
-        hint: "Заперечення: I don't understand ..."
+        ua: "Ви приймаєте готівку?",
+        en: "Do you take cash?",
+        accepted: ["do you take cash", "do you accept cash"],
+        hint: "Починається з: Do you take ..."
       },
       {
-        ua: "Можеш почекати хвилину?",
-        en: "Can you wait a second?",
-        accepted: ["can you wait a second", "can you wait a minute"],
-        hint: "Прохання: Can you wait ...?"
+        ua: "Це зі знижкою?",
+        en: "Is this on sale?",
+        accepted: ["is this on sale", "is it on sale"],
+        hint: "Знижка: on sale"
       },
       {
-        ua: "Це дуже важливо сьогодні.",
-        en: "This is very important today.",
-        accepted: ["this is very important today", "it is very important today"],
-        hint: "Початок: This is very important ..."
+        ua: "Де я можу купити воду?",
+        en: "Where can I buy water?",
+        accepted: ["where can i buy water"],
+        hint: "Починається з: Where can I buy ..."
       },
       {
-        ua: "Я йду додому зараз.",
-        en: "I am going home now.",
-        accepted: ["i am going home now", "i'm going home now"],
-        hint: "Дія зараз: I'm going ... now"
+        ua: "Вам потрібен пакет?",
+        en: "Do you need a bag?",
+        accepted: ["do you need a bag"],
+        hint: "Починається з: Do you need a ...?"
       },
       {
-        ua: "У тебе є парасолька?",
-        en: "Do you have an umbrella?",
-        accepted: ["do you have an umbrella", "have you got an umbrella"],
-        hint: "Зверни увагу на артикль перед голосною: an umbrella"
+        ua: "Можна це приміряти?",
+        en: "Can I try this on?",
+        accepted: ["can i try this on", "can i try it on"],
+        hint: "Приміряти: try this on"
       },
       {
-        ua: "Не хвилюйся, усе буде добре.",
-        en: "Don't worry, it will be fine.",
-        accepted: ["don't worry it will be fine", "do not worry it will be fine", "don't worry everything will be well"],
-        hint: "Починається з: Don't worry ..."
+        ua: "Де знаходиться примірочна?",
+        en: "Where is the fitting room?",
+        accepted: ["where is the fitting room", "where's the fitting room"],
+        hint: "Примірочна: the fitting room"
+      },
+      {
+        ua: "Це свіже?",
+        en: "Is this fresh?",
+        accepted: ["is this fresh", "is it fresh"],
+        hint: "Починається з: Is this ..."
+      },
+      {
+        ua: "Можна отримати чек?",
+        en: "Can I get a receipt?",
+        accepted: ["can i get a receipt", "can i have a receipt"],
+        hint: "Чек: a receipt"
+      },
+      {
+        ua: "Ви зараз відчинені?",
+        en: "Are you open now?",
+        accepted: ["are you open now"],
+        hint: "Починається з: Are you open ..."
+      },
+      {
+        ua: "Це твоя (ваша) сумка?",
+        en: "Is this your bag?",
+        accepted: ["is this your bag"],
+        hint: "Починається з: Is this your ..."
+      },
+      {
+        ua: "Це твої (ваші) ключі?",
+        en: "Are these your keys?",
+        accepted: ["are these your keys"],
+        hint: "Множина: Are these your ...?"
+      },
+      {
+        ua: "Де наша машина?",
+        en: "Where is our car?",
+        accepted: ["where is our car", "where's our car"],
+        hint: "Наш: our"
+      },
+      {
+        ua: "Це наш столик?",
+        en: "Is this our table?",
+        accepted: ["is this our table"],
+        hint: "Починається з: Is this our ..."
+      },
+      {
+        ua: "Вони твої (ваші) друзі?",
+        en: "Are they your friends?",
+        accepted: ["are they your friends"],
+        hint: "Починається з: Are they your ..."
+      },
+      {
+        ua: "Який твій (ваш) номер телефону?",
+        en: "What is your phone number?",
+        accepted: ["what is your phone number", "what's your phone number"],
+        hint: "Починається з: What is your phone ..."
+      },
+      {
+        ua: "То їхній будинок?",
+        en: "Is that their house?",
+        accepted: ["is that their house"],
+        hint: "Їхній: their, будинок: house"
+      },
+      {
+        ua: "Де мої окуляри?",
+        en: "Where are my glasses?",
+        accepted: ["where are my glasses"],
+        hint: "Окуляри в англійській у множині: are my glasses"
+      },
+      {
+        ua: "Це його куртка?",
+        en: "Is this his jacket?",
+        accepted: ["is this his jacket"],
+        hint: "Його: his, куртка: jacket"
+      },
+      {
+        ua: "То її взуття?",
+        en: "Are those her shoes?",
+        accepted: ["are those her shoes", "is that her shoes"],
+        hint: "Її: her, взуття: shoes"
+      },
+      {
+        ua: "Коли наш поїзд?",
+        en: "When is our train?",
+        accepted: ["when is our train", "when's our train"],
+        hint: "Коли: When is our ..."
+      },
+      {
+        ua: "Це твоє (ваше) місце?",
+        en: "Is this your seat?",
+        accepted: ["is this your seat"],
+        hint: "Місце: seat"
+      },
+      {
+        ua: "Де їхній офіс?",
+        en: "Where is their office?",
+        accepted: ["where is their office", "where's their office"],
+        hint: "Офіс: office"
+      },
+      {
+        ua: "Тобі подобається моя нова сорочка?",
+        en: "Do you like my new shirt?",
+        accepted: ["do you like my new shirt"],
+        hint: "Починається з: Do you like my new ...?"
+      },
+      {
+        ua: "Наші квитки готові?",
+        en: "Are our tickets ready?",
+        accepted: ["are our tickets ready"],
+        hint: "Квитки: tickets, готовий: ready"
+      },
+      {
+        ua: "Вибачте, що ви сказали?",
+        en: "Sorry, what did you say?",
+        accepted: ["sorry what did you say", "what did you say"],
+        hint: "Минулий час: what did you say?"
+      },
+      {
+        ua: "Можете повторити це, будь ласка?",
+        en: "Can you repeat that, please?",
+        accepted: ["can you repeat that please", "can you repeat it please", "please repeat that"],
+        hint: "Повторити: repeat that"
+      },
+      {
+        ua: "Ви сказали двадцять чи тридцять?",
+        en: "Did you say twenty or thirty?",
+        accepted: ["did you say twenty or thirty"],
+        hint: "20 — twenty, 30 — thirty"
+      },
+      {
+        ua: "Це правильний шлях?",
+        en: "Is this the right way?",
+        accepted: ["is this the right way"],
+        hint: "Правильний шлях: the right way"
+      },
+      {
+        ua: "Ти мене розумієш?",
+        en: "Do you understand me?",
+        accepted: ["do you understand me"],
+        hint: "Розуміти: understand"
+      },
+      {
+        ua: "Що означає це слово?",
+        en: "What does this word mean?",
+        accepted: ["what does this word mean"],
+        hint: "Означати: mean, слово: word"
+      },
+      {
+        ua: "Можете говорити повільніше, будь ласка?",
+        en: "Can you speak slower, please?",
+        accepted: ["can you speak slower please", "please speak slower"],
+        hint: "Повільніше: slower"
+      },
+      {
+        ua: "Ти впевнений у цьому?",
+        en: "Are you sure about this?",
+        accepted: ["are you sure about this"],
+        hint: "Впевнений у: sure about"
+      },
+      {
+        ua: "Хто та людина?",
+        en: "Who is that person?",
+        accepted: ["who is that person", "who's that person"],
+        hint: "Людина / особа: person"
+      },
+      {
+        ua: "Котра зараз година?",
+        en: "What time is it now?",
+        accepted: ["what time is it now", "what time is it"],
+        hint: "Котра година: What time is it?"
       }
     ];
 
@@ -2075,14 +2345,14 @@
       const input = document.getElementById('sent-input');
       input.value = '';
       input.disabled = false;
-      input.className = 'w-full px-5 py-4 text-base sm:text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition';
+      input.className = 'w-full px-5 py-4 text-base sm:text-lg font-semibold text-center rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition';
 
       document.getElementById('sent-feedback').classList.add('hidden');
       document.getElementById('sent-skip-btn').classList.remove('hidden');
 
       const submitBtn = document.getElementById('sent-submit-btn');
       submitBtn.textContent = 'Перевірити';
-      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition';
+      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 dark:shadow-indigo-950/60 transition';
 
       renderSentenceWordBank(currentSentence.en);
     }
@@ -2104,7 +2374,7 @@
       bankWords.forEach(token => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 border border-slate-200/80 text-sm font-semibold transition active:scale-95';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-slate-700 dark:text-slate-200 hover:text-indigo-800 dark:hover:text-indigo-200 border border-slate-200/80 dark:border-slate-700 text-sm font-semibold transition active:scale-95';
         btn.textContent = token;
         btn.onclick = () => appendWordToSentence(token);
         bankEl.appendChild(btn);
@@ -2167,18 +2437,18 @@
       const title = document.getElementById('sent-feedback-title');
       const ans = document.getElementById('sent-feedback-answer');
 
-      feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+      feedback.classList.remove('hidden', 'bg-emerald-50', 'dark:bg-emerald-950/60', 'text-emerald-800', 'dark:text-emerald-200', 'border-emerald-200', 'dark:border-emerald-800', 'bg-rose-50', 'dark:bg-rose-950/60', 'text-rose-800', 'dark:text-rose-200', 'border-rose-200', 'dark:border-rose-800');
 
       if (isCorrect) {
-        input.classList.remove('border-slate-200');
-        input.classList.add('border-emerald-500', 'bg-emerald-50/40', 'text-emerald-900');
-        feedback.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        input.classList.remove('border-slate-200', 'dark:border-slate-700');
+        input.classList.add('border-emerald-500', 'bg-emerald-50/40', 'dark:bg-emerald-950/30', 'text-emerald-900', 'dark:text-emerald-200');
+        feedback.classList.add('bg-emerald-50', 'dark:bg-emerald-950/60', 'text-emerald-800', 'dark:text-emerald-200', 'border-emerald-200', 'dark:border-emerald-800');
         title.textContent = '🎉 Чудово! Речення складено правильно:';
         ans.textContent = currentSentence.en;
       } else {
-        input.classList.remove('border-slate-200');
-        input.classList.add('border-rose-500', 'bg-rose-50/40', 'text-rose-900', 'animate-shake');
-        feedback.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+        input.classList.remove('border-slate-200', 'dark:border-slate-700');
+        input.classList.add('border-rose-500', 'bg-rose-50/40', 'dark:bg-rose-950/30', 'text-rose-900', 'dark:text-rose-200', 'animate-shake');
+        feedback.classList.add('bg-rose-50', 'dark:bg-rose-950/60', 'text-rose-800', 'dark:text-rose-200', 'border-rose-200', 'dark:border-rose-800');
         title.textContent = '❌ Є неточності. Правильний варіант:';
         ans.textContent = currentSentence.en;
       }
@@ -2186,7 +2456,7 @@
       document.getElementById('sent-skip-btn').classList.add('hidden');
       const submitBtn = document.getElementById('sent-submit-btn');
       submitBtn.textContent = 'Наступне речення →';
-      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow-md transition';
+      submitBtn.className = 'flex-1 py-3.5 px-6 rounded-2xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white font-bold text-base shadow-md transition';
     }
 
     function nextSentenceQuestion(countAsSkip = true) {
